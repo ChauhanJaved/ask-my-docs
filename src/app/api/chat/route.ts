@@ -34,8 +34,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Profile not found" }, { status: 400 });
     }
 
-    // 1. Get relevant context via semantic search
-    const queryEmbedding = await generateEmbedding(msg);
+    // 1. Get relevant context via semantic search (768-dim query embedding)
+    const queryEmbedding = await generateEmbedding(msg, { taskType: 'query' });
     const { data: contextChunks } = await supabase
       .rpc('match_documents', {
         query_embedding: queryEmbedding,

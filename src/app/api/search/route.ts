@@ -27,8 +27,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Profile not found" }, { status: 400 });
     }
 
-    // Generate query embedding
-    const queryEmbedding = await generateEmbedding(query);
+    // Generate 768-dim query embedding
+    const queryEmbedding = await generateEmbedding(query, { taskType: 'query' });
 
     // Perform vector similarity search using Supabase RPC
     const { data: results, error: searchError } = await supabase

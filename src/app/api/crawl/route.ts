@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
-import { chunkTextBySentences, generateEmbedding } from "@/lib/document-processing";
+import {
+  chunkTextBySentences,
+  generateBatchEmbeddings,
+  getActiveEmbeddingConfig
+} from "@/lib/document-processing";
 
 export async function POST(request: Request) {
   try {
@@ -87,28 +91,31 @@ export async function POST(request: Request) {
       overlap: 100
     });
 
-    // Generate embeddings for each chunk using NVIDIA NIM
-    const chunksWithEmbeddings = [];
-    for (const [index, chunk] of chunks.entries()) {
-      try {
-        const embedding = await generateEmbedding(chunk.content);
-        chunksWithEmbeddings.push({
-          organization_id: organizationId,
-          document_id: document.id,
-          chunk_index: index,
-          content: chunk.content,
-          token_count: chunk.tokenCount,
-          embedding: embedding,
-          metadata: {
-            source: 'url-crawler',
-            sourceUrl: url,
-            crawlDate: new Date().toISOString()
-          }
-        });
-      } catch (embedError) {
-        console.error(`Failed to embed chunk ${index}:`, embedError);
-        // Continue with other chunks - we'll mark document as partially failed later
-      }
+    // Generate 768-dim embeddings in batch for crawled chunks
+    let chunksWithEmbeddings: any[] = [];
+    try {
+      const chunkTexts = chunks.map(chunk => chunk.content);
+      const embeddings = await generateBatchEmbeddings(chunkTexts, { taskType: 'document' });
+      const activeConfig = getActiveEmbeddingConfig();
+
+      chunksWithEmbeddings = chunks.map((chunk, index) => ({
+        organization_id: organizationId,
+        document_id: document.id,
+        chunk_index: index,
+        content: chunk.content,
+        token_count: chunk.tokenCount,
+        embedding: embeddings[index],
+        metadata: {
+          source: 'url-crawler',
+          sourceUrl: url,
+          provider: activeConfig.provider,
+          model: activeConfig.model,
+          dimension: activeConfig.dimension,
+          crawlDate: new Date().toISOString()
+        }
+      }));
+    } catch (embedError) {
+      console.error('Failed to generate embeddings for crawled content:', embedError);
     }
 
     // Insert all chunks with embeddings

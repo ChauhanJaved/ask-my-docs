@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
-import { extractTextFromFile, chunkTextBySentences, generateEmbedding } from "@/lib/document-processing";
+import {
+  extractTextFromFile,
+  chunkTextBySentences,
+  generateBatchEmbeddings,
+  getActiveEmbeddingConfig
+} from "@/lib/document-processing";
 
 interface DocumentRow {
   id: string;
@@ -147,24 +152,25 @@ export async function POST(request: Request) {
         overlap: 100     // 100 token overlap between chunks
       });
 
-      // Generate embeddings for each chunk using NVIDIA NIM
-      const chunkRecords = [];
-      for (const [index, chunk] of chunks.entries()) {
-        const embedding = await generateEmbedding(chunk.content);
-        chunkRecords.push({
-          organization_id: organizationId,
-          document_id: document.id,
-          chunk_index: index,
-          content: chunk.content,
-          token_count: chunk.tokenCount,
-          embedding: embedding,
-          metadata: {
-            source: 'week4-nim-embedding',
-            model: 'nvidia/nv-embedqa-e5-v5',
-            processed_at: new Date().toISOString()
-          }
-        });
-      }
+      // Generate 768-dim embeddings in batch for all chunks
+      const chunkTexts = chunks.map(chunk => chunk.content);
+      const embeddings = await generateBatchEmbeddings(chunkTexts, { taskType: 'document' });
+      const activeConfig = getActiveEmbeddingConfig();
+
+      const chunkRecords = chunks.map((chunk, index) => ({
+        organization_id: organizationId,
+        document_id: document.id,
+        chunk_index: index,
+        content: chunk.content,
+        token_count: chunk.tokenCount,
+        embedding: embeddings[index],
+        metadata: {
+          provider: activeConfig.provider,
+          model: activeConfig.model,
+          dimension: activeConfig.dimension,
+          processed_at: new Date().toISOString()
+        }
+      }));
 
       // Insert chunks into the database
       const { error: chunksError } = await supabase
