@@ -45,6 +45,7 @@ export default function DocumentsPage() {
     if (!file) return;
 
     setUploading(true);
+    setError(null);
     try {
       const formData = new FormData();
       formData.append("file", file);
@@ -55,11 +56,9 @@ export default function DocumentsPage() {
       });
 
       if (!response.ok) {
-        throw new Error("Upload failed");
+        const errorData = await response.json().catch(() => null);
+        throw new Error(errorData?.error || "Upload failed");
       }
-
-      // Reset file input
-      e.target.value = "";
 
       // Refresh documents list
       await fetchDocuments();
@@ -67,6 +66,7 @@ export default function DocumentsPage() {
       setError(err instanceof Error ? err.message : "An unknown error occurred");
       console.error("Error uploading file:", err);
     } finally {
+      e.target.value = "";
       setUploading(false);
     }
   };
@@ -76,13 +76,15 @@ export default function DocumentsPage() {
       return;
     }
 
+    setError(null);
     try {
       const response = await fetch(`/api/documents?id=${id}`, {
         method: "DELETE",
       });
 
       if (!response.ok) {
-        throw new Error("Failed to delete document");
+        const errorData = await response.json().catch(() => null);
+        throw new Error(errorData?.error || "Failed to delete document");
       }
 
       // Refresh documents list
@@ -95,14 +97,6 @@ export default function DocumentsPage() {
 
   if (loading) {
     return <DocumentGridSkeleton />;
-  }
-
-  if (error) {
-    return (
-      <div className="bg-rose-50 dark:bg-rose-950/50 border-l-4 border-rose-400 dark:border-rose-600 text-rose-700 dark:text-rose-300 p-4 mb-6">
-        <p>{error}</p>
-      </div>
-    );
   }
 
   return (

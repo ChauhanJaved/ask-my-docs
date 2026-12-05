@@ -46,6 +46,36 @@ export async function GET() {
   }
 }
 
+const EXTENSION_TO_MIME: Record<string, string> = {
+  pdf: 'application/pdf',
+  txt: 'text/plain',
+  md: 'text/markdown',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+};
+
+const ALLOWED_MIME_TYPES = new Set([
+  'application/pdf',
+  'text/plain',
+  'text/markdown',
+  'text/x-markdown',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+]);
+
+function resolveDocumentMimeType(file: File): string | null {
+  const normalizedType = file.type.split(';')[0].trim().toLowerCase();
+  if (ALLOWED_MIME_TYPES.has(normalizedType)) {
+    return normalizedType === 'text/x-markdown' ? 'text/markdown' : normalizedType;
+  }
+
+  // Browsers on Windows often leave file.type empty or generic for .md/.txt files
+  if (!normalizedType || normalizedType === 'application/octet-stream') {
+    const ext = file.name.split('.').pop()?.toLowerCase() || '';
+    return EXTENSION_TO_MIME[ext] || null;
+  }
+
+  return null;
+}
+
 export async function POST(request: Request) {
   try {
     const supabase = createClient();
@@ -56,15 +86,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
     }
 
-    // Validate file type
-    const allowedTypes = [
-      'application/pdf',
-      'text/plain',
-      'text/markdown',
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-    ];
-
-    if (!allowedTypes.includes(file.type)) {
+    const resolvedMimeType = resolveDocumentMimeType(file);
+    if (!resolvedMimeType) {
       return NextResponse.json(
         { error: "Unsupported file type. Supported types: PDF, TXT, MD, DOCX" },
         { status: 400 }
@@ -80,27 +103,9 @@ export async function POST(request: Request) {
       );
     }
 
-    // Upload file to Supabase Storage
-    const fileExt = file.name.split('.').pop();
-    const filePath = `${crypto.randomUUID()}.${fileExt}`;
-
-    const { error: uploadError } = await supabase
-      .storage
-      .from('documents')
-      .upload(filePath, file, {
-        cacheControl: '3600',
-        upsert: false
-      });
-
-    if (uploadError) {
-      return NextResponse.json({ error: uploadError.message }, { status: 500 });
-    }
-
-    // Get organization ID from the authenticated user
+    // Authenticate and resolve organization ID before touching storage
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
-      // Clean up uploaded file on auth failure
-      await supabase.storage.from('documents').remove([filePath]);
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -113,9 +118,24 @@ export async function POST(request: Request) {
     const organizationId = profile?.organization_id;
 
     if (!organizationId) {
-      // Clean up uploaded file if no profile found
-      await supabase.storage.from('documents').remove([filePath]);
       return NextResponse.json({ error: "Profile not found" }, { status: 400 });
+    }
+
+    // Upload file to org-scoped path in Supabase Storage (enforced by storage RLS)
+    const fileExt = file.name.split('.').pop()?.toLowerCase() || 'bin';
+    const filePath = `${organizationId}/${crypto.randomUUID()}.${fileExt}`;
+
+    const { error: uploadError } = await supabase
+      .storage
+      .from('documents')
+      .upload(filePath, file, {
+        cacheControl: '3600',
+        contentType: resolvedMimeType,
+        upsert: false
+      });
+
+    if (uploadError) {
+      return NextResponse.json({ error: uploadError.message }, { status: 500 });
     }
 
     // Create document record with processing status
@@ -127,7 +147,7 @@ export async function POST(request: Request) {
           source_type: 'file',
           storage_path: filePath,
           file_size: file.size,
-          mime_type: file.type,
+          mime_type: resolvedMimeType,
           status: 'processing',
           organization_id: organizationId
         }
@@ -144,13 +164,19 @@ export async function POST(request: Request) {
     // Process the file: extract text, create chunks, and store embeddings
     try {
       // Extract text from the file
-      const text = await extractTextFromFile(file);
+      const text = await extractTextFromFile(file, resolvedMimeType);
+      if (!text.trim()) {
+        throw new Error('Uploaded file contains no extractable text');
+      }
 
       // Chunk the text intelligently (respecting sentence boundaries)
       const chunks = chunkTextBySentences(text, {
         chunkSize: 1000, // Target ~1000 tokens per chunk
         overlap: 100     // 100 token overlap between chunks
       });
+      if (chunks.length === 0) {
+        throw new Error('Failed to create text chunks from uploaded file');
+      }
 
       // Generate 768-dim embeddings in batch for all chunks
       const chunkTexts = chunks.map(chunk => chunk.content);

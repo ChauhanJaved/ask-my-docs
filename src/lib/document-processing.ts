@@ -35,8 +35,9 @@ export async function extractTextFromMd(file: File): Promise<string> {
   return marked(text);
 }
 
-export async function extractTextFromFile(file: File): Promise<string> {
-  switch (file.type) {
+export async function extractTextFromFile(file: File, mimeType?: string): Promise<string> {
+  const resolvedType = mimeType || file.type;
+  switch (resolvedType) {
     case 'application/pdf':
       return extractTextFromPdf(file);
     case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
@@ -44,9 +45,10 @@ export async function extractTextFromFile(file: File): Promise<string> {
     case 'text/plain':
       return extractTextFromTxt(file);
     case 'text/markdown':
+    case 'text/x-markdown':
       return extractTextFromMd(file);
     default:
-      throw new Error(`Unsupported file type: ${file.type}`);
+      throw new Error(`Unsupported file type: ${resolvedType}`);
   }
 }
 
