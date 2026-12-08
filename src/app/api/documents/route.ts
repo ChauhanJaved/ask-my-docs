@@ -6,6 +6,11 @@ import {
   generateBatchEmbeddings,
   getActiveEmbeddingConfig
 } from "@/lib/document-processing";
+import {
+  MAX_DOCUMENT_FILE_SIZE_BYTES,
+  validateDocumentFile,
+} from "@/lib/document-constraints";
+import { getOrgEntitlements, isQuotaExceeded } from "@/lib/plans";
 
 interface DocumentRow {
   id: string;
@@ -17,13 +22,58 @@ interface DocumentRow {
   updated_at: string;
 }
 
+async function getAuthenticatedOrgContext(supabase: ReturnType<typeof createClient>) {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+    return { error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) } as const;
+  }
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('organization_id')
+    .eq('id', user.id)
+    .single();
+
+  const organizationId = profile?.organization_id;
+  if (!organizationId) {
+    return { error: NextResponse.json({ error: "Profile not found" }, { status: 400 }) } as const;
+  }
+
+  const { data: subscription } = await supabase
+    .from('subscriptions')
+    .select('plan, custom_entitlements')
+    .eq('organization_id', organizationId)
+    .maybeSingle();
+
+  const entitlements = getOrgEntitlements(
+    subscription?.plan,
+    subscription?.custom_entitlements as Record<string, unknown> | null | undefined
+  );
+
+  return {
+    user,
+    organizationId,
+    subscription,
+    entitlements,
+  } as const;
+}
+
 export async function GET() {
   const supabase = createClient();
 
   try {
+    const context = await getAuthenticatedOrgContext(supabase);
+    if ('error' in context) {
+      return context.error;
+    }
+
+    const { organizationId, entitlements } = context;
+
     const { data: documents, error } = await supabase
       .from('documents')
-      .select('id, name, file_size, mime_type, status, created_at, updated_at');
+      .select('id, name, file_size, mime_type, status, created_at, updated_at')
+      .eq('organization_id', organizationId)
+      .order('created_at', { ascending: false });
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
@@ -39,86 +89,82 @@ export async function GET() {
       created_at: doc.created_at
     })) || [];
 
-    return NextResponse.json({ documents: formattedDocuments });
+    const maxDocuments = entitlements.quotas.max_documents;
+    const used = formattedDocuments.length;
+    const isUnlimited = maxDocuments === -1;
+
+    return NextResponse.json({
+      documents: formattedDocuments,
+      quota: {
+        planId: entitlements.plan.id,
+        planName: entitlements.plan.name,
+        used,
+        limit: maxDocuments,
+        remaining: isUnlimited ? null : Math.max(0, maxDocuments - used),
+        isExceeded: !isUnlimited && used >= maxDocuments,
+        maxFileSizeBytes: MAX_DOCUMENT_FILE_SIZE_BYTES,
+      },
+    });
   } catch (error) {
     console.error(error);
     return NextResponse.json({ error: "Failed to fetch documents" }, { status: 500 });
   }
 }
 
-const EXTENSION_TO_MIME: Record<string, string> = {
-  pdf: 'application/pdf',
-  txt: 'text/plain',
-  md: 'text/markdown',
-  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-};
-
-const ALLOWED_MIME_TYPES = new Set([
-  'application/pdf',
-  'text/plain',
-  'text/markdown',
-  'text/x-markdown',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-]);
-
-function resolveDocumentMimeType(file: File): string | null {
-  const normalizedType = file.type.split(';')[0].trim().toLowerCase();
-  if (ALLOWED_MIME_TYPES.has(normalizedType)) {
-    return normalizedType === 'text/x-markdown' ? 'text/markdown' : normalizedType;
-  }
-
-  // Browsers on Windows often leave file.type empty or generic for .md/.txt files
-  if (!normalizedType || normalizedType === 'application/octet-stream') {
-    const ext = file.name.split('.').pop()?.toLowerCase() || '';
-    return EXTENSION_TO_MIME[ext] || null;
-  }
-
-  return null;
-}
-
 export async function POST(request: Request) {
   try {
     const supabase = createClient();
+    const context = await getAuthenticatedOrgContext(supabase);
+    if ('error' in context) {
+      return context.error;
+    }
+
+    const { organizationId, subscription, entitlements } = context;
+
     const formData = await request.formData();
-    const file = formData.get("file") as File;
+    const file = formData.get("file") as File | null;
 
     if (!file) {
       return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
     }
 
-    const resolvedMimeType = resolveDocumentMimeType(file);
-    if (!resolvedMimeType) {
+    const validation = validateDocumentFile(file);
+    if (!validation.valid) {
       return NextResponse.json(
-        { error: "Unsupported file type. Supported types: PDF, TXT, MD, DOCX" },
-        { status: 400 }
+        { error: validation.error, code: validation.code },
+        { status: validation.code === "FILE_TOO_LARGE" ? 413 : 400 }
       );
     }
 
-    // Validate file size (10MB limit)
-    const maxSize = 10 * 1024 * 1024; // 10MB
-    if (file.size > maxSize) {
+    const resolvedMimeType = validation.mimeType;
+
+    // Enforce plan-level document count quota before uploading to storage
+    const { count: existingDocsCount, error: countError } = await supabase
+      .from('documents')
+      .select('id', { count: 'exact', head: true })
+      .eq('organization_id', organizationId);
+
+    if (countError) {
+      return NextResponse.json({ error: countError.message }, { status: 500 });
+    }
+
+    const currentCount = existingDocsCount ?? 0;
+    if (
+      isQuotaExceeded(
+        subscription?.plan,
+        'max_documents',
+        currentCount,
+        subscription?.custom_entitlements as Record<string, unknown> | null | undefined
+      )
+    ) {
+      const limit = entitlements.quotas.max_documents;
       return NextResponse.json(
-        { error: "File size exceeds 10MB limit" },
-        { status: 400 }
+        {
+          error: `Document limit reached (${currentCount}/${limit}) for your ${entitlements.plan.name} plan. Upgrade your plan or delete an existing document to upload more.`,
+          code: "QUOTA_EXCEEDED",
+        },
+        { status: 403 }
       );
-    }
-
-    // Authenticate and resolve organization ID before touching storage
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('organization_id')
-      .eq('id', user.id)
-      .single();
-
-    const organizationId = profile?.organization_id;
-
-    if (!organizationId) {
-      return NextResponse.json({ error: "Profile not found" }, { status: 400 });
     }
 
     // Upload file to org-scoped path in Supabase Storage (enforced by storage RLS)
