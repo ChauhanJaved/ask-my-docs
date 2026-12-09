@@ -1,21 +1,11 @@
-import { PDFDocument } from 'pdf-lib';
+import { extractText } from 'unpdf';
 import mammoth from 'mammoth';
 import { marked } from 'marked';
 
 // Text extraction functions
 export async function extractTextFromPdf(file: File): Promise<string> {
-  const arrayBuffer = await file.arrayBuffer();
-  const pdfDoc = await PDFDocument.load(arrayBuffer);
-  const pages = pdfDoc.getPages();
-  let text = '';
-
-  for (const page of pages) {
-    // @ts-expect-error getTextContent method exists but isn't properly typed in pdf-lib - needed for PDF text extraction
-    const pageText = await page.getTextContent();
-    const strings = pageText.items.map((item: { str: string }) => item.str);
-    text += strings.join(' ') + '\n';
-  }
-
+  const buffer = new Uint8Array(await file.arrayBuffer());
+  const { text } = await extractText(buffer, { mergePages: true });
   return text;
 }
 
