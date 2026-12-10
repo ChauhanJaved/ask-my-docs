@@ -92,11 +92,12 @@ export const config = {
     /*
      * Match all request paths except for:
      * - api (API routes)
+     * - widget.js and widget/* (public embeddable widget assets & iframe)
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
      * - auth/callback (OAuth callback endpoint)
      */
-    "/((?!api|_next/static|_next/image|favicon.ico|auth/callback).*)",
+    "/((?!api|widget\\.js|widget/|_next/static|_next/image|favicon.ico|auth/callback).*)",
   ],
 };

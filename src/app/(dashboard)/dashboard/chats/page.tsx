@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { createBrowserSupabaseClient } from "@/utils/supabase/client";
 import { ChatHistorySkeleton } from "@/components/ui/page-loader";
 
@@ -10,7 +10,7 @@ export default function ChatHistoryPage() {
     senderType: string;
     content: string;
     tokens: number;
-    sources: { document_id: string }[];
+    sources: { document_id: string; document_name?: string }[];
     timestamp: string;
   }
 
@@ -19,6 +19,7 @@ export default function ChatHistoryPage() {
     createdAt: string;
     topic: string | null;
     sentiment: string;
+    widgetName: string | null;
     messages: ChatMessage[];
   }
 
@@ -26,15 +27,14 @@ export default function ChatHistoryPage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchChatHistory = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadChatHistory() {
       const supabase = createBrowserSupabaseClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
-        setError("User not authenticated");
-        return;
+        throw new Error("User not authenticated");
       }
 
       const { data: profile, error: profileError } = await supabase
@@ -45,8 +45,7 @@ export default function ChatHistoryPage() {
 
       if (profileError) throw profileError;
       if (!profile) {
-        setError("Profile not found");
-        return;
+        throw new Error("Profile not found");
       }
 
       const { data: sessions, error: sessionsError } = await supabase
@@ -56,6 +55,7 @@ export default function ChatHistoryPage() {
           created_at,
           topic,
           sentiment,
+          widgets ( name ),
           chat_messages (
             id,
             sender_type,
@@ -70,13 +70,12 @@ export default function ChatHistoryPage() {
 
       if (sessionsError) throw sessionsError;
 
-      // Format for UI
       type RawChatMessage = {
         id: string;
         sender_type: string;
         content: string;
         tokens_used: number;
-        sources: string | null;
+        sources: string | { document_id: string; document_name?: string }[] | null;
         created_at: string;
       };
 
@@ -85,36 +84,63 @@ export default function ChatHistoryPage() {
         created_at: string;
         topic: string | null;
         sentiment: string;
+        widgets: { name: string } | { name: string }[] | null;
         chat_messages: RawChatMessage[];
       };
 
-      const formatted: ChatSession[] = ((sessions || []) as unknown as RawChatSession[]).map((session) => ({
-        id: session.id,
-        createdAt: session.created_at,
-        topic: session.topic,
-        sentiment: session.sentiment,
-        messages: (session.chat_messages || []).map((msg) => ({
-          id: msg.id,
-          senderType: msg.sender_type,
-          content: msg.content,
-          tokens: msg.tokens_used,
-          sources: JSON.parse(msg.sources || '[]'),
-          timestamp: msg.created_at
-        }))
-      }));
+      const parseSources = (
+        raw: RawChatMessage['sources']
+      ): { document_id: string; document_name?: string }[] => {
+        if (Array.isArray(raw)) return raw;
+        if (typeof raw === 'string' && raw.trim()) {
+          try {
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed : [];
+          } catch {
+            return [];
+          }
+        }
+        return [];
+      };
 
-      setChats(formatted);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "An unknown error occurred");
-      console.error("Failed to fetch chat history:", err);
-    } finally {
-      setLoading(false);
+      return ((sessions || []) as unknown as RawChatSession[]).map((session) => {
+        const widgetObj = Array.isArray(session.widgets) ? session.widgets[0] : session.widgets;
+        return {
+          id: session.id,
+          createdAt: session.created_at,
+          topic: session.topic,
+          sentiment: session.sentiment,
+          widgetName: widgetObj?.name || null,
+          messages: (session.chat_messages || []).map((msg) => ({
+            id: msg.id,
+            senderType: msg.sender_type,
+            content: msg.content,
+            tokens: msg.tokens_used,
+            sources: parseSources(msg.sources),
+            timestamp: msg.created_at
+          }))
+        };
+      });
     }
-  }, []);
 
-  useEffect(() => {
-    fetchChatHistory();
-  }, [fetchChatHistory]);
+    loadChatHistory()
+      .then((formatted) => {
+        if (!cancelled) setChats(formatted);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "An unknown error occurred");
+          console.error("Failed to fetch chat history:", err);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   if (loading) {
     return <ChatHistorySkeleton />;
@@ -153,6 +179,11 @@ export default function ChatHistoryPage() {
                   {chat.topic || 'Untitled Chat'}
                 </h3>
                 <div className="flex items-center space-x-2 text-xs">
+                  {chat.widgetName && (
+                    <span className="px-2 py-0.5 rounded-full font-medium bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800">
+                      {chat.widgetName}
+                    </span>
+                  )}
                   <span className={`px-2 py-0.5 rounded-full font-medium ${
                     chat.sentiment === 'positive' ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800' :
                     chat.sentiment === 'negative' ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800' :
@@ -178,7 +209,7 @@ export default function ChatHistoryPage() {
                     <p>{msg.content}</p>
                     {msg.sources.length > 0 && (
                       <div className="text-[10px] text-neutral-400 dark:text-neutral-500 mt-1">
-                        Sources: {msg.sources.map((s: { document_id: string }) => s.document_id).join(', ')}
+                        Sources: {msg.sources.map((s) => s.document_name || s.document_id).join(', ')}
                       </div>
                     )}
                   </div>
