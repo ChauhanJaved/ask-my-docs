@@ -82,6 +82,23 @@ export async function* streamChatCompletion(
   }
 }
 
+const GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"] as const;
+
+interface GeminiResponsePart {
+  text?: string;
+  thought?: boolean;
+}
+
+function extractGeminiText(parts: unknown): string {
+  if (!Array.isArray(parts)) return "";
+  return parts
+    .filter(
+      (p: GeminiResponsePart) => !p?.thought && typeof p?.text === "string" && p.text.length > 0
+    )
+    .map((p: GeminiResponsePart) => p.text)
+    .join("");
+}
+
 function buildGeminiPayload(options: GenerateChatOptions) {
   const history = (options.history || []).slice(-8);
   const contents = [
@@ -101,18 +118,19 @@ function buildGeminiPayload(options: GenerateChatOptions) {
     },
     contents,
     generationConfig: {
-      temperature: options.temperature ?? 0.5,
       maxOutputTokens: options.maxTokens ?? 1024,
+      thinkingConfig: {
+        thinkingLevel: "LOW",
+      },
     },
   };
 }
 
 async function callGeminiGenerate(options: GenerateChatOptions): Promise<string> {
   const apiKey = cleanApiKey(process.env.GEMINI_API_KEY);
-  const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
   let lastError: Error | null = null;
 
-  for (const model of models) {
+  for (const model of GEMINI_MODELS) {
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
       {
@@ -130,10 +148,7 @@ async function callGeminiGenerate(options: GenerateChatOptions): Promise<string>
     }
 
     const data = await res.json();
-    const parts = data?.candidates?.[0]?.content?.parts;
-    const text = Array.isArray(parts)
-      ? parts.map((p: { text?: string }) => p.text || "").join("")
-      : "";
+    const text = extractGeminiText(data?.candidates?.[0]?.content?.parts);
 
     if (!text.trim()) {
       throw new Error("Gemini returned an empty response.");
@@ -148,11 +163,10 @@ async function* streamGeminiGenerate(
   options: GenerateChatOptions
 ): AsyncGenerator<string, void, unknown> {
   const apiKey = cleanApiKey(process.env.GEMINI_API_KEY);
-  const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
   let response: Response | null = null;
   let lastError: Error | null = null;
 
-  for (const model of models) {
+  for (const model of GEMINI_MODELS) {
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${apiKey}`,
       {
@@ -198,13 +212,9 @@ async function* streamGeminiGenerate(
 
       try {
         const parsed = JSON.parse(jsonStr);
-        const parts = parsed?.candidates?.[0]?.content?.parts;
-        if (Array.isArray(parts)) {
-          for (const part of parts) {
-            if (typeof part?.text === "string" && part.text.length > 0) {
-              yield part.text;
-            }
-          }
+        const text = extractGeminiText(parsed?.candidates?.[0]?.content?.parts);
+        if (text) {
+          yield text;
         }
       } catch {
         // Ignore partial/malformed SSE frames
