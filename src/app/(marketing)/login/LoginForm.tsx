@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { GoogleButton } from "@/components/ui/google-button";
+import { TurnstileWidget } from "@/components/ui/turnstile-widget";
 import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { createBrowserSupabaseClient } from "@/utils/supabase/client";
@@ -10,6 +11,8 @@ import { createBrowserSupabaseClient } from "@/utils/supabase/client";
 function LoginFormContent() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -49,17 +52,28 @@ function LoginFormContent() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setError(null);
+
+    if (!captchaToken) {
+      setError("Please complete the security verification before logging in.");
+      return;
+    }
+
+    setLoading(true);
 
     try {
       const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
         email,
         password,
+        options: {
+          captchaToken,
+        },
       });
 
       if (authError) {
         setError(authError.message);
+        setCaptchaToken(null);
+        setTurnstileResetKey((prev) => prev + 1);
         return;
       }
 
@@ -76,15 +90,20 @@ function LoginFormContent() {
         return;
       }
 
-      // Check onboarding status
+      // Check approval and onboarding status
       if (authData.user) {
         const { data: profile } = await supabase
           .from("profiles")
-          .select("onboarding_completed")
+          .select("onboarding_completed, approval_status")
           .eq("id", authData.user.id)
           .maybeSingle();
 
-        if (!profile || profile.onboarding_completed === false) {
+        if (!profile || profile.approval_status !== "approved") {
+          window.location.href = "/pending-approval";
+          return;
+        }
+
+        if (profile.onboarding_completed === false) {
           window.location.href = "/onboarding";
           return;
         }
@@ -94,6 +113,8 @@ function LoginFormContent() {
     } catch (err) {
       console.error(err);
       setError("An unexpected error occurred");
+      setCaptchaToken(null);
+      setTurnstileResetKey((prev) => prev + 1);
     } finally {
       setLoading(false);
     }
@@ -162,10 +183,20 @@ function LoginFormContent() {
             />
           </div>
 
+          <TurnstileWidget
+            resetKey={turnstileResetKey}
+            onVerify={(t) => setCaptchaToken(t)}
+            onExpire={() => setCaptchaToken(null)}
+            onError={() => {
+              setCaptchaToken(null);
+              setError("Security verification failed. Please retry.");
+            }}
+          />
+
           <Button
             type="submit"
             className="w-full bg-brand-600 hover:bg-brand-700 text-white font-medium"
-            disabled={loading}
+            disabled={loading || !captchaToken}
           >
             {loading ? "Logging in..." : token ? "Log In & Continue Invite" : "Log In"}
           </Button>

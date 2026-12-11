@@ -17,6 +17,7 @@ interface DashboardShellProps {
   avatarUrl: string | null;
   initials: string;
   userEmail?: string;
+  isPlatformAdmin?: boolean;
   children: React.ReactNode;
 }
 
@@ -27,6 +28,7 @@ export function DashboardShell({
   avatarUrl,
   initials,
   userEmail,
+  isPlatformAdmin = false,
   children,
 }: DashboardShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -109,6 +111,7 @@ export function DashboardShell({
                 avatarUrl={avatarUrl}
                 initials={initials}
                 userEmail={userEmail}
+                isPlatformAdmin={isPlatformAdmin}
                 onItemClick={() => setMobileOpen(false)}
               />
             </SheetContent>
@@ -133,6 +136,7 @@ export function DashboardShell({
             avatarUrl={avatarUrl}
             initials={initials}
             userEmail={userEmail}
+            isPlatformAdmin={isPlatformAdmin}
             isCollapsed={isCollapsed}
             onToggleSidebar={toggleSidebar}
           />

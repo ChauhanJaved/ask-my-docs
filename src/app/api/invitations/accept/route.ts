@@ -69,7 +69,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // 2. Update current user's profile using admin client to set new org & role
+    // 2. Update current user's profile using admin client to set new org, role, and approved status
     const { error: profileUpdateError } = await adminSupabase
       .from("profiles")
       .upsert(
@@ -84,6 +84,8 @@ export async function POST(req: Request) {
             user.email?.split("@")[0] ||
             "Team Member",
           onboarding_completed: true,
+          approval_status: "approved",
+          approved_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         },
         { onConflict: "id" }

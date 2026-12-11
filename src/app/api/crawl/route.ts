@@ -8,6 +8,31 @@ import {
 
 export async function POST(request: Request) {
   try {
+    // Verify authentication & admin approval before crawling external URLs
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('organization_id, approval_status')
+      .eq('id', user.id)
+      .single();
+
+    if (profile?.approval_status !== 'approved') {
+      return NextResponse.json(
+        { error: "Account pending administrator approval", code: "APPROVAL_REQUIRED" },
+        { status: 403 }
+      );
+    }
+
+    const organizationId = profile?.organization_id;
+    if (!organizationId) {
+      return NextResponse.json({ error: "Profile not found" }, { status: 400 });
+    }
+
     const { url } = await request.json();
     if (!url) {
       return NextResponse.json({ error: "URL is required" }, { status: 400 });
@@ -43,25 +68,6 @@ export async function POST(request: Request) {
 
     if (!text) {
       return NextResponse.json({ error: "No text content extracted from URL" }, { status: 400 });
-    }
-
-    // Get organization ID from authenticated user
-    const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('organization_id')
-      .eq('id', user.id)
-      .single();
-
-    const organizationId = profile?.organization_id;
-
-    if (!organizationId) {
-      return NextResponse.json({ error: "Profile not found" }, { status: 400 });
     }
 
     // Create a document record for the crawled content

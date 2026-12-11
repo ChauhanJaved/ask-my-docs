@@ -18,7 +18,7 @@ export default async function DashboardLayout({
   const { data: profile } = user
     ? await supabase
         .from("profiles")
-        .select("full_name, role, avatar_url")
+        .select("full_name, role, avatar_url, is_platform_admin")
         .eq("id", user.id)
         .maybeSingle()
     : { data: null };
@@ -51,6 +51,7 @@ export default async function DashboardLayout({
   const initials = getInitials(fullName);
   const userRole = (profile?.role as UserRole) || "member";
   const roleDisplay = userRole.charAt(0).toUpperCase() + userRole.slice(1);
+  const isPlatformAdmin = profile?.is_platform_admin === true;
 
   return (
     <DashboardShell
@@ -60,6 +61,7 @@ export default async function DashboardLayout({
       avatarUrl={avatarUrl}
       initials={initials}
       userEmail={userEmail}
+      isPlatformAdmin={isPlatformAdmin}
     >
       {children}
     </DashboardShell>

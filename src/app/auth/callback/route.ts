@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/auth-helpers-nextjs";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { notifyPendingSignupIfNeeded } from "@/lib/pending-signup";
 
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
@@ -48,19 +49,30 @@ export async function GET(request: NextRequest) {
       return NextResponse.redirect(new URL("/2fa-verify", request.url));
     }
 
-    // Check if user has completed onboarding (Only if user didn't come with an explicit redirect target like /accept-invite)
-    if (!hasExplicitNext) {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("onboarding_completed")
-          .eq("id", user.id)
-          .maybeSingle();
+    // Check approval and onboarding status
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("onboarding_completed, approval_status")
+        .eq("id", user.id)
+        .maybeSingle();
 
-        if (!profile || profile.onboarding_completed === false) {
-          return NextResponse.redirect(new URL("/onboarding", request.url));
-        }
+      const isInviteFlow = next.startsWith("/accept-invite");
+
+      if (!isInviteFlow && (!profile || profile.approval_status !== "approved")) {
+        const provider =
+          typeof user.app_metadata?.provider === "string"
+            ? user.app_metadata.provider
+            : "oauth";
+        await notifyPendingSignupIfNeeded(user.id, provider).catch((err) =>
+          console.error("Pending signup notification error:", err)
+        );
+        return NextResponse.redirect(new URL("/pending-approval", request.url));
+      }
+
+      if (!hasExplicitNext && (!profile || profile.onboarding_completed === false)) {
+        return NextResponse.redirect(new URL("/onboarding", request.url));
       }
     }
   }

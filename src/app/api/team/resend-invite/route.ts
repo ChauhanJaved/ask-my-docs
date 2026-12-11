@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
-import { Resend } from "resend";
-import { EMAIL_CONFIG } from "@/lib/constants";
+import { sendEmailViaEdgeFunction } from "@/lib/email-edge";
+import { requireApprovedUser } from "@/lib/auth-guards";
 
 export async function POST(req: Request) {
   try {
@@ -10,6 +10,11 @@ export async function POST(req: Request) {
 
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const approvalCheck = await requireApprovedUser(supabase, user.id);
+    if ("error" in approvalCheck) {
+      return approvalCheck.error;
     }
 
     const { invitationId } = await req.json();
@@ -72,67 +77,22 @@ export async function POST(req: Request) {
     let emailSent = false;
     let message = "";
 
-    const resendApiKey = process.env.RESEND_API_KEY;
-    if (resendApiKey && resendApiKey.trim() !== "" && !resendApiKey.includes("your_resend_api_key")) {
-      try {
-        const resend = new Resend(resendApiKey);
-        const { error: sendError } = await resend.emails.send({
-          from: EMAIL_CONFIG.FROM_EMAIL,
-          to: [invitation.email],
-          subject: `Reminder: You've been invited to join ${orgName} on FTChat`,
-          html: `
-            <!DOCTYPE html>
-            <html>
-              <head>
-                <meta charset="utf-8">
-                <style>
-                  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f4f4f5; margin: 0; padding: 40px 20px; }
-                  .container { max-width: 560px; margin: 0 auto; background: #ffffff; border-radius: 12px; padding: 32px; border: 1px solid #e4e4e7; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
-                  .header { font-size: 20px; font-weight: 700; color: #18181b; margin-bottom: 16px; }
-                  .badge { display: inline-block; background-color: #e0e7ff; color: #4338ca; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 9999px; text-transform: uppercase; margin-bottom: 20px; }
-                  .body-text { font-size: 15px; color: #52525b; line-height: 1.6; margin-bottom: 24px; }
-                  .cta-btn { display: inline-block; background-color: #4f46e5; color: #ffffff !important; font-weight: 600; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-size: 14px; text-align: center; }
-                  .footer { margin-top: 32px; font-size: 12px; color: #a1a1aa; border-top: 1px solid #f4f4f5; padding-top: 16px; }
-                </style>
-              </head>
-              <body>
-                <div class="container">
-                  <div class="header">Invitation Reminder: Join ${orgName}</div>
-                  <div class="badge">Role: ${invitation.role.toUpperCase()}</div>
-                  <p class="body-text">
-                    This is a reminder that <strong>${inviterName}</strong> invited you to join the <strong>${orgName}</strong> team workspace on FTChat.
-                  </p>
-                  <p class="body-text">
-                    Click the button below to accept your invitation:
-                  </p>
-                  <div style="text-align: center; margin: 28px 0;">
-                    <a href="${inviteUrl}" class="cta-btn">Accept Invitation & Join Team</a>
-                  </div>
-                  <p class="body-text" style="font-size: 13px; color: #71717a;">
-                    Or copy and paste this link:<br>
-                    <a href="${inviteUrl}" style="color: #4f46e5; word-break: break-all;">${inviteUrl}</a>
-                  </p>
-                  <div class="footer">
-                    This invitation has been refreshed and expires in 7 days.
-                  </div>
-                </div>
-              </body>
-            </html>
-          `,
-        });
+    const emailResult = await sendEmailViaEdgeFunction({
+      type: "team_invite",
+      to: invitation.email,
+      orgName,
+      inviterName,
+      inviteRole: invitation.role,
+      inviteUrl,
+      isReminder: true,
+    });
 
-        if (!sendError) {
-          emailSent = true;
-          message = `Invitation email re-sent successfully to ${invitation.email}`;
-        } else {
-          message = `Invitation refreshed, but Resend failed: ${sendError.message}`;
-        }
-      } catch (err) {
-        console.error("Resend error:", err);
-        message = "Invitation refreshed, but email sending failed.";
-      }
+    if (emailResult.success) {
+      emailSent = true;
+      message = `Invitation email re-sent successfully to ${invitation.email}`;
     } else {
-      message = "Invitation refreshed. Invite link copied/available.";
+      console.error("Edge function send-email error:", emailResult.error);
+      message = `Invitation refreshed, but email sending failed: ${emailResult.error}`;
     }
 
     return NextResponse.json({

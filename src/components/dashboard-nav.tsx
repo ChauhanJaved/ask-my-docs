@@ -18,6 +18,7 @@ import {
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
+  ShieldCheck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { canManageBilling, canManageTeam, UserRole } from "@/lib/permissions";
@@ -30,6 +31,7 @@ interface DashboardNavProps {
   avatarUrl?: string | null;
   initials?: string;
   userEmail?: string;
+  isPlatformAdmin?: boolean;
   onItemClick?: () => void;
   isCollapsed?: boolean;
   onToggleSidebar?: () => void;
@@ -42,6 +44,7 @@ export function DashboardNav({
   avatarUrl = null,
   initials = "U",
   userEmail,
+  isPlatformAdmin = false,
   onItemClick,
   isCollapsed = false,
   onToggleSidebar,
@@ -153,6 +156,15 @@ export function DashboardNav({
             title: "Billing & Plans",
             href: "/dashboard/settings/billing",
             icon: CreditCard,
+          },
+        ]
+      : []),
+    ...(isPlatformAdmin
+      ? [
+          {
+            title: "User Approvals",
+            href: "/admin/approvals",
+            icon: ShieldCheck,
           },
         ]
       : []),

@@ -30,13 +30,19 @@ export async function POST(request: Request) {
 
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
-      .select("organization_id")
+      .select("organization_id, approval_status")
       .eq("id", user.id)
       .single();
 
     if (profileError) throw profileError;
     if (!profile) {
       return NextResponse.json({ error: "Profile not found" }, { status: 400 });
+    }
+    if (profile.approval_status !== "approved") {
+      return NextResponse.json(
+        { error: "Account pending administrator approval", code: "APPROVAL_REQUIRED" },
+        { status: 403 }
+      );
     }
 
     const queryEmbedding = await generateEmbedding(msg, { taskType: "query" });

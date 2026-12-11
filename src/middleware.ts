@@ -37,7 +37,7 @@ export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   // Define paths that require authentication
-  const protectedPaths = ["/dashboard", "/onboarding"];
+  const protectedPaths = ["/dashboard", "/onboarding", "/pending-approval", "/admin"];
 
   const isProtectedPath = protectedPaths.some((path) =>
     pathname.startsWith(path)
@@ -51,7 +51,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(redirectUrl);
   }
 
-  // If user is logged in, check 2FA and onboarding status for routing
+  // If user is logged in, check 2FA, admin approval, and onboarding status for routing
   if (user && isProtectedPath) {
     // Check 2FA requirement (Assurance Level)
     const { data: mfaData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -63,21 +63,47 @@ export async function middleware(req: NextRequest) {
 
     const { data: profile } = await supabase
       .from("profiles")
-      .select("onboarding_completed")
+      .select("onboarding_completed, approval_status, is_platform_admin")
       .eq("id", user.id)
       .maybeSingle();
 
+    const isApproved = profile?.approval_status === "approved";
     const isOnboarded = profile?.onboarding_completed ?? false;
+    const isPlatformAdmin = profile?.is_platform_admin === true;
 
-    // First-time user trying to access /dashboard -> Redirect to /onboarding
-    if (!isOnboarded && pathname.startsWith("/dashboard")) {
+    // Platform Admin routes: strictly require is_platform_admin
+    if (pathname.startsWith("/admin")) {
+      if (!isPlatformAdmin) {
+        const redirectUrl = req.nextUrl.clone();
+        redirectUrl.pathname = isApproved ? "/dashboard" : "/pending-approval";
+        return NextResponse.redirect(redirectUrl);
+      }
+      return response;
+    }
+
+    // Unapproved users trying to access /dashboard or /onboarding -> /pending-approval
+    if (!isApproved && (pathname.startsWith("/dashboard") || pathname.startsWith("/onboarding"))) {
+      const redirectUrl = req.nextUrl.clone();
+      redirectUrl.pathname = "/pending-approval";
+      return NextResponse.redirect(redirectUrl);
+    }
+
+    // Approved users visiting /pending-approval -> /onboarding or /dashboard
+    if (isApproved && pathname.startsWith("/pending-approval")) {
+      const redirectUrl = req.nextUrl.clone();
+      redirectUrl.pathname = isOnboarded ? "/dashboard" : "/onboarding";
+      return NextResponse.redirect(redirectUrl);
+    }
+
+    // First-time approved user trying to access /dashboard -> Redirect to /onboarding
+    if (isApproved && !isOnboarded && pathname.startsWith("/dashboard")) {
       const redirectUrl = req.nextUrl.clone();
       redirectUrl.pathname = "/onboarding";
       return NextResponse.redirect(redirectUrl);
     }
 
-    // Already onboarded user trying to access /onboarding -> Redirect to /dashboard
-    if (isOnboarded && pathname.startsWith("/onboarding")) {
+    // Already onboarded approved user trying to access /onboarding -> Redirect to /dashboard
+    if (isApproved && isOnboarded && pathname.startsWith("/onboarding")) {
       const redirectUrl = req.nextUrl.clone();
       redirectUrl.pathname = "/dashboard";
       return NextResponse.redirect(redirectUrl);

@@ -20,13 +20,22 @@ async function getAuthenticatedBotManager() {
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("organization_id, role")
+    .select("organization_id, role, approval_status")
     .eq("id", user.id)
     .single();
 
   if (profileError || !profile?.organization_id) {
     return {
       error: NextResponse.json({ error: "Profile not found" }, { status: 400 }),
+    } as const;
+  }
+
+  if (profile.approval_status !== "approved") {
+    return {
+      error: NextResponse.json(
+        { error: "Account pending administrator approval", code: "APPROVAL_REQUIRED" },
+        { status: 403 }
+      ),
     } as const;
   }
 

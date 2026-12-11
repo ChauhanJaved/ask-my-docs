@@ -30,9 +30,18 @@ async function getAuthenticatedOrgContext(supabase: ReturnType<typeof createClie
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('organization_id')
+    .select('organization_id, approval_status')
     .eq('id', user.id)
     .single();
+
+  if (profile?.approval_status !== 'approved') {
+    return {
+      error: NextResponse.json(
+        { error: "Account pending administrator approval", code: "APPROVAL_REQUIRED" },
+        { status: 403 }
+      ),
+    } as const;
+  }
 
   const organizationId = profile?.organization_id;
   if (!organizationId) {
