@@ -60,6 +60,14 @@ Key secrets in [supabase/functions/.env.example](supabase/functions/.env.example
 - **Email (`send-email`):** `RESEND_API_KEY`, `APP_NAME`, `SUPPORT_NAME`, `SUPPORT_EMAIL`, `RESEND_FROM_EMAIL`, `RESEND_REPLY_TO_EMAIL`, `ADMIN_NOTIFICATION_EMAIL`, `APP_URL`
 - **Billing (`fastspring-subscription`, `fastspring-webhook`):** `FASTSPRING_API_USERNAME`, `FASTSPRING_API_PASSWORD`, `FASTSPRING_HMAC_SECRET`, `FASTSPRING_PRODUCT_PREFIX`
 
+### 4. Bot Protection (Cloudflare Turnstile)
+
+Login, signup, and password reset pass the Turnstile token directly to Supabase Auth, so the **secret key** is verified by Supabase Auth rather than Next.js or Edge Functions:
+
+- **Public Site Key:** Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` in `.env`.
+- **Private Secret Key (Hosted Supabase):** Open **Supabase Dashboard → Authentication → Attack Protection**, enable **Captcha protection**, choose **Cloudflare Turnstile**, and paste your Turnstile Secret Key there (do not put it in `.env` or `supabase/functions/.env`).
+- **Private Secret Key (Local Supabase CLI):** In [supabase/config.toml](supabase/config.toml), uncomment `[auth.captcha]`, set `enabled = true`, `provider = "turnstile"`, and `secret = "env(TURNSTILE_SECRET_KEY)"`, then provide `TURNSTILE_SECRET_KEY` in `supabase/.env` or your shell environment.
+
 ---
 
 ## Getting Started Locally
