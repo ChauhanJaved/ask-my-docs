@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { createBrowserSupabaseClient } from "@/utils/supabase/client";
 import { toast } from "sonner";
+import { siteConfig } from "@/config/site";
 
 type ApprovalStatus = "pending" | "approved" | "rejected";
 
@@ -217,7 +218,7 @@ export default function PendingApprovalPage() {
             <Bot className="w-4 h-4 text-white" />
           </div>
           <span className="text-lg font-bold font-display text-neutral-950 dark:text-white">
-            FTChat
+            {siteConfig.name}
           </span>
         </Link>
 
@@ -261,17 +262,17 @@ export default function PendingApprovalPage() {
               {rejectionReason && (
                 <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 p-4 text-left text-sm text-neutral-700 dark:text-neutral-300">
                   <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500 mb-1">
-                    Note from FrameworkTeam Support
+                    Note from {siteConfig.support.name}
                   </p>
                   <p>{rejectionReason}</p>
                 </div>
               )}
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-                <a href="mailto:support@frameworkteam.com">
+                <a href={`mailto:${siteConfig.support.email}`}>
                   <Button variant="outline" className="gap-2">
                     <Mail className="w-4 h-4" />
-                    Contact support@frameworkteam.com
+                    Contact {siteConfig.support.email}
                   </Button>
                 </a>
                 <Button variant="ghost" onClick={handleSignOut} disabled={signingOut}>
@@ -316,7 +317,7 @@ export default function PendingApprovalPage() {
                   Thanks for signing up, {fullName}
                 </h1>
                 <p className="text-sm text-neutral-600 dark:text-neutral-300 max-w-lg mx-auto leading-relaxed">
-                  We&apos;ve notified <strong>FrameworkTeam Support</strong> about your request for{" "}
+                  We&apos;ve notified <strong>{siteConfig.support.name}</strong> about your request for{" "}
                   <span className="font-medium text-neutral-900 dark:text-white">{email}</span>. As soon as your account is approved, you&apos;ll receive an email and gain full access to your Free Trial dashboard.
                 </p>
               </div>
@@ -398,10 +399,10 @@ export default function PendingApprovalPage() {
                 <p className="text-xs text-neutral-500 dark:text-neutral-400">
                   Questions? Reach us at{" "}
                   <a
-                    href="mailto:support@frameworkteam.com"
+                    href={`mailto:${siteConfig.support.email}`}
                     className="text-brand-600 dark:text-brand-400 hover:underline font-medium"
                   >
-                    support@frameworkteam.com
+                    {siteConfig.support.email}
                   </a>
                 </p>
 

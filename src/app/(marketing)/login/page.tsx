@@ -1,27 +1,28 @@
 import type { Metadata } from "next";
 import { LoginForm } from "./LoginForm";
 import { JsonLd, getBreadcrumbJsonLd } from "@/components/seo/JsonLd";
+import { siteConfig } from "@/config/site";
 
 export const dynamic = "force-static";
 
 export const metadata: Metadata = {
   title: "Log In",
   description:
-    "Sign in to your FTChat organization workspace to manage document ingestion, customization, analytics, and embedding.",
+    `Sign in to your ${siteConfig.name} organization workspace to manage document ingestion, customization, analytics, and embedding.`,
   alternates: {
     canonical: "/login",
   },
   openGraph: {
-    title: "Log In — FTChat AI Support Dashboard",
-    description: "Sign in to your FTChat organization workspace.",
+    title: `Log In — ${siteConfig.name} AI Support Dashboard`,
+    description: `Sign in to your ${siteConfig.name} organization workspace.`,
     url: "/login",
-    siteName: "FTChat",
+    siteName: siteConfig.name,
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "FTChat Log In",
+        alt: `${siteConfig.name} Log In`,
         type: "image/png",
       },
     ],
@@ -29,10 +30,14 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    site: "@ftchat",
-    creator: "@ftchat",
-    title: "Log In — FTChat AI Support Dashboard",
-    description: "Sign in to your FTChat organization workspace.",
+    ...(siteConfig.social.twitterHandle
+      ? {
+          site: siteConfig.social.twitterHandle,
+          creator: siteConfig.social.twitterHandle,
+        }
+      : {}),
+    title: `Log In — ${siteConfig.name} AI Support Dashboard`,
+    description: `Sign in to your ${siteConfig.name} organization workspace.`,
     images: ["/twitter-image.png"],
   },
   robots: {

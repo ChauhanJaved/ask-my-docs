@@ -4,6 +4,7 @@ import { ArrowLeft, Bot, ShieldCheck } from "lucide-react";
 import { createServerSupabaseClient } from "@/utils/supabase/server";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { siteConfig } from "@/config/site";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -41,7 +42,7 @@ export default async function AdminLayout({
               <Bot className="w-4 h-4 text-white" />
             </div>
             <span className="text-lg font-bold font-display text-neutral-950 dark:text-white">
-              FTChat
+              {siteConfig.name}
             </span>
           </Link>
 

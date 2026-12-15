@@ -11,6 +11,7 @@ import {
   getOrgEntitlements,
   BillingInterval,
   isPlanDowngrade,
+  getFastSpringProductId,
 } from "@/lib/plans";
 import {
   FastSpringScript,
@@ -784,8 +785,8 @@ export default function BillingSettingsPage() {
   };
 
   const executeFastSpringCheckout = (planId: PlanId) => {
-    if (!org) return;
-    const productId = `ftchat-${planId}-${billingInterval}`;
+    if (!org || planId === "free") return;
+    const productId = getFastSpringProductId(planId, billingInterval);
     console.log(`[BILLING_ACTION] 🛒 Executing FastSpring checkout for product: ${productId}`);
     openFastSpringCheckout(productId, org.id);
   };

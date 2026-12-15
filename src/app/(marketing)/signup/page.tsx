@@ -1,28 +1,29 @@
 import type { Metadata } from "next";
 import { SignupForm } from "./SignupForm";
 import { JsonLd, getBreadcrumbJsonLd } from "@/components/seo/JsonLd";
+import { siteConfig } from "@/config/site";
 
 export const dynamic = "force-static";
 
 export const metadata: Metadata = {
   title: "Create Account",
   description:
-    "Sign up free for FTChat. Upload files, crawl docs, and build your custom AI support chatbot in minutes.",
+    `Sign up free for ${siteConfig.name}. Upload files, crawl docs, and build your custom AI support chatbot in minutes.`,
   alternates: {
     canonical: "/signup",
   },
   openGraph: {
-    title: "Create Account — FTChat AI Support Assistant",
+    title: `Create Account — ${siteConfig.name} AI Support Assistant`,
     description:
-      "Sign up free for FTChat. Upload files, crawl docs, and build your custom AI support chatbot.",
+      `Sign up free for ${siteConfig.name}. Upload files, crawl docs, and build your custom AI support chatbot.`,
     url: "/signup",
-    siteName: "FTChat",
+    siteName: siteConfig.name,
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "FTChat Sign Up",
+        alt: `${siteConfig.name} Sign Up`,
         type: "image/png",
       },
     ],
@@ -30,11 +31,15 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    site: "@ftchat",
-    creator: "@ftchat",
-    title: "Create Account — FTChat AI Support Assistant",
+    ...(siteConfig.social.twitterHandle
+      ? {
+          site: siteConfig.social.twitterHandle,
+          creator: siteConfig.social.twitterHandle,
+        }
+      : {}),
+    title: `Create Account — ${siteConfig.name} AI Support Assistant`,
     description:
-      "Sign up free for FTChat. Upload files, crawl docs, and build your custom AI support chatbot.",
+      `Sign up free for ${siteConfig.name}. Upload files, crawl docs, and build your custom AI support chatbot.`,
     images: ["/twitter-image.png"],
   },
   robots: {

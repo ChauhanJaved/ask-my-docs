@@ -21,6 +21,7 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { canManageBotSettings, UserRole } from "@/lib/permissions";
+import { siteConfig } from "@/config/site";
 import {
   DEFAULT_WIDGET_SYSTEM_PROMPT,
   WIDGET_COLOR_PRESETS,
@@ -101,7 +102,7 @@ function widgetToFormState(w: WidgetItem): WidgetFormState {
 function createEmptyFormState(index: number): WidgetFormState {
   return {
     name: index === 1 ? "Website Chatbot" : `Website Widget ${index}`,
-    bot_name: "FTChat Assistant",
+    bot_name: siteConfig.defaultAssistantName,
     welcome_message: "Hi there! How can I help you today?",
     placeholder_text: "Ask a question...",
     primary_color: "#6366f1",
@@ -137,7 +138,7 @@ export default function WidgetSettingsPage() {
   const appOrigin = useSyncExternalStore(
     () => () => {},
     () => window.location.origin,
-    () => process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
+    () => siteConfig.url
   );
 
   const applyLoadedPayload = useCallback(
@@ -902,8 +903,8 @@ export default function WidgetSettingsPage() {
             <div className="flex items-center justify-between pt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
               <span>
                 {removeBranding
-                  ? 'White-label enabled: "Powered by FTChat" badge is hidden on your widget.'
-                  : 'Includes "Powered by FTChat" badge on your plan.'}
+                  ? `White-label enabled: "Powered by ${siteConfig.name}" badge is hidden on your widget.`
+                  : `Includes "Powered by ${siteConfig.name}" badge on your plan.`}
               </span>
               {!removeBranding && (
                 <Link
@@ -1064,7 +1065,7 @@ export default function WidgetSettingsPage() {
               docScopeLabel={docScopeLabel}
               config={{
                 id: selectedWidgetId,
-                botName: form.bot_name || "FTChat Assistant",
+                botName: form.bot_name || siteConfig.defaultAssistantName,
                 welcomeMessage:
                   form.welcome_message || "Hi there! How can I help you today?",
                 placeholderText: form.placeholder_text || "Ask a question...",

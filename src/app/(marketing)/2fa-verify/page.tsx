@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { createBrowserSupabaseClient } from "@/utils/supabase/client";
 import { AlertCircle, ShieldCheck, Clock } from "lucide-react";
+import { siteConfig } from "@/config/site";
 
 export default function TwoFactorVerifyPage() {
   const [code, setCode] = useState("");
@@ -151,7 +152,7 @@ export default function TwoFactorVerifyPage() {
             className="text-2xl font-bold font-display text-brand-600 dark:text-brand-400 inline-flex items-center gap-2"
           >
             <ShieldCheck className="w-7 h-7 text-brand-600 dark:text-brand-400" />
-            FTChat
+            {siteConfig.name}
           </Link>
           <h1 className="mt-4 text-xl font-bold text-neutral-900 dark:text-white font-display">
             Two-Factor Authentication

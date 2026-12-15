@@ -23,6 +23,7 @@ import {
 
 import { createBrowserSupabaseClient } from "@/utils/supabase/client";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { siteConfig } from "@/config/site";
 
 interface PendingInvite {
   id: string;
@@ -47,7 +48,7 @@ export default function OnboardingPage() {
 
   // Form State
   const [orgName, setOrgName] = useState("");
-  const [botName, setBotName] = useState("FTChat Assistant");
+  const [botName, setBotName] = useState(siteConfig.defaultAssistantName);
   const [primaryColor, setPrimaryColor] = useState("#6366f1");
   const [greetingMessage, setGreetingMessage] = useState("Hi! How can I help you today?");
   
@@ -172,7 +173,7 @@ export default function OnboardingPage() {
           .maybeSingle();
 
         const currentSettings = (org?.settings as Record<string, unknown>) || {
-          bot_name: "FTChat Assistant",
+          bot_name: siteConfig.defaultAssistantName,
           tone: "friendly",
           primary_color: "#6366f1",
           greeting_message: "Hi! How can I help you today?",
@@ -213,7 +214,7 @@ export default function OnboardingPage() {
             name: finalOrgName,
             slug: uniqueSlug,
             settings: {
-              bot_name: botName || "FTChat Assistant",
+              bot_name: botName || siteConfig.defaultAssistantName,
               tone: "friendly",
               primary_color: primaryColor || "#6366f1",
               greeting_message: greetingMessage || "Hi! How can I help you today?",
@@ -286,7 +287,7 @@ export default function OnboardingPage() {
           <div className="h-8 w-8 rounded-lg bg-gradient-to-tr from-brand-600 to-violet-500 flex items-center justify-center text-white shadow-lg shadow-brand-500/30">
             <Sparkles className="w-4 h-4" />
           </div>
-          <span>FTChat</span>
+          <span>{siteConfig.name}</span>
         </Link>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 bg-card/80 border border-border rounded-full px-3 py-1 text-xs text-muted-foreground backdrop-blur-md shadow-xs">
@@ -446,7 +447,7 @@ export default function OnboardingPage() {
                     type="text"
                     value={botName}
                     onChange={(e) => setBotName(e.target.value)}
-                    placeholder="e.g. FTChat Support Assistant"
+                    placeholder={`e.g. ${siteConfig.defaultAssistantName}`}
                     className="w-full bg-background border border-input rounded-xl pl-10 pr-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all"
                     required
                   />
@@ -520,7 +521,7 @@ export default function OnboardingPage() {
                 <Layers className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-foreground tracking-tight">How FTChat Works</h2>
+                <h2 className="text-xl font-bold text-foreground tracking-tight">How {siteConfig.name} Works</h2>
                 <p className="text-xs text-muted-foreground">Transform your documentation into a smart AI agent in 3 steps</p>
               </div>
             </div>
@@ -536,7 +537,7 @@ export default function OnboardingPage() {
                     <span>Upload Documents or Paste Web URLs</span>
                   </h4>
                   <p className="text-xs text-muted-foreground leading-relaxed">
-                    Upload PDFs, TXT, DOCX files or crawl your documentation website. FTChat extracts content automatically.
+                    Upload PDFs, TXT, DOCX files or crawl your documentation website. {siteConfig.name} extracts content automatically.
                   </p>
                 </div>
               </div>
@@ -672,7 +673,7 @@ export default function OnboardingPage() {
 
             <h2 className="text-2xl font-bold text-foreground tracking-tight mb-2">You&apos;re All Set!</h2>
             <p className="text-sm text-muted-foreground max-w-md mx-auto mb-6">
-              Your organization workspace <span className="text-foreground font-medium">&quot;{orgName || "FTChat Workspace"}&quot;</span> has been created.
+              Your organization workspace <span className="text-foreground font-medium">&quot;{orgName || siteConfig.defaultWorkspaceName}&quot;</span> has been created.
             </p>
 
             {error && (
@@ -712,7 +713,7 @@ export default function OnboardingPage() {
                 <span>Launching Dashboard...</span>
               ) : (
                 <>
-                  <span>Enter FTChat Dashboard</span>
+                  <span>Enter {siteConfig.name} Dashboard</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
@@ -725,7 +726,7 @@ export default function OnboardingPage() {
 
       {/* Footer */}
       <footer className="max-w-5xl mx-auto w-full text-center text-xs text-muted-foreground py-6 z-10">
-        <p>© {new Date().getFullYear()} FTChat. Multi-tenant AI Support System.</p>
+        <p>© {new Date().getFullYear()} {siteConfig.name}. Multi-tenant AI Support System.</p>
       </footer>
     </div>
   );

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
 import { canManageBotSettings } from "@/lib/permissions";
 import { getOrgEntitlements, isFeatureEnabled, isQuotaExceeded } from "@/lib/plans";
+import { siteConfig } from "@/config/site";
 import {
   DEFAULT_WIDGET_SYSTEM_PROMPT,
   normalizeAllowedDomains,
@@ -190,7 +191,7 @@ export async function POST(request: Request) {
     const botName =
       typeof body.bot_name === "string" && body.bot_name.trim()
         ? body.bot_name.trim().slice(0, 80)
-        : "FTChat Assistant";
+        : siteConfig.defaultAssistantName;
     const welcomeMessage =
       typeof body.welcome_message === "string" && body.welcome_message.trim()
         ? body.welcome_message.trim().slice(0, 500)

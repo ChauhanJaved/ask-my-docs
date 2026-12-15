@@ -18,6 +18,7 @@ import {
   UserPlus
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { siteConfig } from "@/config/site";
 
 interface InviteDetails {
   valid: boolean;
@@ -140,7 +141,7 @@ function AcceptInviteContent() {
         Join &quot;{details.organizationName}&quot;
       </h2>
       <p className="text-xs text-muted-foreground mb-6">
-        You have been invited to collaborate on FTChat as an <strong className="text-foreground capitalize">{details.role}</strong>.
+        You have been invited to collaborate on {siteConfig.name} as an <strong className="text-foreground capitalize">{details.role}</strong>.
       </p>
 
       <div className="bg-muted/50 border border-border rounded-xl p-4 text-xs text-left mb-6 space-y-2">
@@ -216,7 +217,7 @@ export default function AcceptInvitePage() {
           <div className="h-8 w-8 rounded-lg bg-gradient-to-tr from-brand-600 to-violet-500 flex items-center justify-center text-white shadow-lg shadow-brand-500/30">
             <Sparkles className="w-4 h-4" />
           </div>
-          <span>FTChat</span>
+          <span>{siteConfig.name}</span>
         </Link>
         <ThemeToggle />
       </header>
@@ -230,7 +231,7 @@ export default function AcceptInvitePage() {
 
       {/* Footer */}
       <footer className="max-w-5xl mx-auto w-full text-center text-xs text-muted-foreground py-6 z-10">
-        <p>© {new Date().getFullYear()} FTChat. Multi-tenant AI Support System.</p>
+        <p>© {new Date().getFullYear()} {siteConfig.name}. Multi-tenant AI Support System.</p>
       </footer>
     </div>
   );

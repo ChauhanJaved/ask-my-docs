@@ -93,11 +93,13 @@ export function Header() {
           </div>
           <div className="flex flex-col">
             <span className="text-lg font-bold font-display text-neutral-950 dark:text-white tracking-tight leading-none">
-              FTChat
+              {siteConfig.name}
             </span>
-            <span className="text-[10px] text-neutral-500 dark:text-neutral-400 font-medium tracking-wide mt-0.5">
-              by {siteConfig.company.name}
-            </span>
+            {siteConfig.company.name && (
+              <span className="text-[10px] text-neutral-500 dark:text-neutral-400 font-medium tracking-wide mt-0.5">
+                by {siteConfig.company.name}
+              </span>
+            )}
           </div>
         </Link>
 
@@ -175,7 +177,7 @@ export function Header() {
                       <Bot className="w-4 h-4 text-white" />
                     </div>
                     <span className="font-bold text-neutral-950 dark:text-white font-display">
-                      FTChat
+                      {siteConfig.name}
                     </span>
                   </SheetTitle>
                 </SheetHeader>

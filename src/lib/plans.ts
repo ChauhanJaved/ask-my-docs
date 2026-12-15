@@ -1,4 +1,7 @@
+import { siteConfig } from "@/config/site";
+
 export type PlanId = 'free' | 'starter' | 'pro' | 'business';
+export type PaidPlanId = Exclude<PlanId, 'free'>;
 export type BillingInterval = 'monthly' | 'yearly';
 
 export type QuotaKey = 'monthly_messages' | 'max_documents' | 'max_widgets' | 'team_seats';
@@ -16,15 +19,19 @@ export interface PlanDefinition {
   featureHighlights: string[];
 }
 
-export const FASTSPRING_STOREFRONT_URL = "https://frameworkteam.onfastspring.com";
+export const FASTSPRING_STOREFRONT_URL = siteConfig.billing.fastspring.storefrontUrl;
+
+export function getFastSpringProductId(planId: PaidPlanId, interval: BillingInterval): string {
+  return `${siteConfig.billing.fastspring.productPrefix}-${planId}-${interval}`;
+}
 
 export const FASTSPRING_PRODUCT_MAP: Record<string, { planId: PlanId; interval: BillingInterval }> = {
-  'ftchat-starter-monthly': { planId: 'starter', interval: 'monthly' },
-  'ftchat-starter-yearly':  { planId: 'starter', interval: 'yearly' },
-  'ftchat-pro-monthly':      { planId: 'pro', interval: 'monthly' },
-  'ftchat-pro-yearly':      { planId: 'pro', interval: 'yearly' },
-  'ftchat-business-monthly': { planId: 'business', interval: 'monthly' },
-  'ftchat-business-yearly':  { planId: 'business', interval: 'yearly' },
+  [getFastSpringProductId('starter', 'monthly')]: { planId: 'starter', interval: 'monthly' },
+  [getFastSpringProductId('starter', 'yearly')]: { planId: 'starter', interval: 'yearly' },
+  [getFastSpringProductId('pro', 'monthly')]: { planId: 'pro', interval: 'monthly' },
+  [getFastSpringProductId('pro', 'yearly')]: { planId: 'pro', interval: 'yearly' },
+  [getFastSpringProductId('business', 'monthly')]: { planId: 'business', interval: 'monthly' },
+  [getFastSpringProductId('business', 'yearly')]: { planId: 'business', interval: 'yearly' },
 };
 
 export const PLAN_DEFINITIONS: Record<PlanId, PlanDefinition> = {
@@ -50,7 +57,7 @@ export const PLAN_DEFINITIONS: Record<PlanId, PlanDefinition> = {
       '100 AI Messages / month',
       '2 Uploaded Documents',
       '1 Widget & 1 Team Seat',
-      'FTChat Branding on widget',
+      `${siteConfig.name} Branding on widget`,
     ],
   },
   starter: {
@@ -103,7 +110,7 @@ export const PLAN_DEFINITIONS: Record<PlanId, PlanDefinition> = {
       '50 Documents or Website Crawler',
       '3 Widgets & 5 Team Seats',
       'Human Handoff & Escalation',
-      'Remove "Powered by FTChat"',
+      `Remove "Powered by ${siteConfig.name}"`,
       'Unanswered Question Insights',
     ],
   },

@@ -7,6 +7,7 @@ import { TurnstileWidget } from "@/components/ui/turnstile-widget";
 import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { createBrowserSupabaseClient } from "@/utils/supabase/client";
+import { siteConfig } from "@/config/site";
 
 function LoginFormContent() {
   const [email, setEmail] = useState("");
@@ -129,7 +130,7 @@ function LoginFormContent() {
       <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg shadow-sm p-8 w-full max-w-md transition-colors">
         <div className="text-center mb-8">
           <Link href="/" className="text-2xl font-bold font-display text-brand-600 dark:text-brand-400">
-            FTChat
+            {siteConfig.name}
           </Link>
           <h1 className="mt-4 text-xl font-semibold text-neutral-900 dark:text-white">Sign in to your account</h1>
           {token && (
@@ -216,7 +217,7 @@ function LoginFormContent() {
           />
 
           <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-2">
-            New to FTChat?{" "}
+            New to {siteConfig.name}?{" "}
             <Link href={signupLink} className="text-brand-600 dark:text-brand-400 hover:underline">
               Create an account
             </Link>

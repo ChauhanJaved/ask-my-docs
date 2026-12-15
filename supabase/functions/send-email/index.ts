@@ -6,8 +6,14 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const DEFAULT_FROM_EMAIL = "FrameworkTeam Support <support@frameworkteam.com>";
-const DEFAULT_ADMIN_EMAIL = "support@frameworkteam.com";
+const DEFAULT_APP_NAME = "FTChat";
+const DEFAULT_SUPPORT_EMAIL = "support@example.com";
+
+interface EmailBrandingConfig {
+  appName: string;
+  supportName: string;
+  supportEmail: string;
+}
 
 type EmailType =
   | "signup_welcome"
@@ -86,9 +92,16 @@ function wrapEmailLayout(title: string, badge: string, bodyHtml: string, footerT
 </html>`;
 }
 
-function buildEmail(body: EmailRequestBody, appUrl: string, adminEmail: string) {
+function buildEmail(
+  body: EmailRequestBody,
+  appUrl: string,
+  adminEmail: string,
+  branding: EmailBrandingConfig
+) {
+  const { appName, supportName, supportEmail } = branding;
   const safeName = escapeHtml(body.fullName || "there");
   const cleanBaseUrl = appUrl.replace(/\/+$/, "");
+  const defaultWorkspaceName = `${appName} Workspace`;
 
   switch (body.type) {
     case "signup_welcome": {
@@ -96,14 +109,14 @@ function buildEmail(body: EmailRequestBody, appUrl: string, adminEmail: string) 
       const statusUrl = `${cleanBaseUrl}/pending-approval`;
       return {
         to: [body.to],
-        subject: "Welcome to FTChat — Your account is under review",
+        subject: `Welcome to ${appName} — Your account is under review`,
         html: wrapEmailLayout(
-          "Welcome to FTChat",
+          `Welcome to ${appName}`,
           "Pending Approval",
           `
           <p class="body-text">Hi ${safeName},</p>
           <p class="body-text">
-            Thanks for creating an FTChat account! To keep our platform secure and ensure the best onboarding experience, our team reviews new workspace requests before unlocking dashboard access.
+            Thanks for creating an ${escapeHtml(appName)} account! To keep our platform secure and ensure the best onboarding experience, our team reviews new workspace requests before unlocking dashboard access.
           </p>
           <div class="info-box">
             <strong>What happens next?</strong><br>
@@ -115,7 +128,7 @@ function buildEmail(body: EmailRequestBody, appUrl: string, adminEmail: string) 
             <a href="${escapeHtml(statusUrl)}" class="cta-btn">Check Account Status</a>
           </div>
           `,
-          "Sent by FrameworkTeam Support (support@frameworkteam.com). If you have questions, simply reply to this email."
+          `Sent by ${supportName} (${supportEmail}). If you have questions, simply reply to this email.`
         ),
       };
     }
@@ -130,12 +143,12 @@ function buildEmail(body: EmailRequestBody, appUrl: string, adminEmail: string) 
 
       return {
         to: [targetAdmin],
-        subject: `New FTChat signup awaiting approval: ${body.userEmail || body.fullName || "New User"}`,
+        subject: `New ${appName} signup awaiting approval: ${body.userEmail || body.fullName || "New User"}`,
         html: wrapEmailLayout(
           "New User Approval Request",
           "Action Required",
           `
-          <p class="body-text">A new user has signed up for FTChat and is waiting for your permission to access the dashboard.</p>
+          <p class="body-text">A new user has signed up for ${escapeHtml(appName)} and is waiting for your permission to access the dashboard.</p>
           <div class="info-box">
             <strong>Name:</strong> ${safeName}<br>
             <strong>Email:</strong> ${safeUserEmail}<br>
@@ -157,14 +170,14 @@ function buildEmail(body: EmailRequestBody, appUrl: string, adminEmail: string) 
       const startUrl = `${cleanBaseUrl}/onboarding`;
       return {
         to: [body.to],
-        subject: "Your FTChat account is approved — welcome aboard!",
+        subject: `Your ${appName} account is approved — welcome aboard!`,
         html: wrapEmailLayout(
-          "You're Approved for FTChat!",
+          `You're Approved for ${appName}!`,
           "Access Granted",
           `
           <p class="body-text">Hi ${safeName},</p>
           <p class="body-text">
-            Great news! Your FTChat account has been approved by FrameworkTeam Support. Your Free Trial dashboard is now unlocked and ready to use.
+            Great news! Your ${escapeHtml(appName)} account has been approved by ${escapeHtml(supportName)}. Your Free Trial dashboard is now unlocked and ready to use.
           </p>
           <div class="info-box">
             <strong>Included in your Free Trial plan:</strong><br>
@@ -176,7 +189,7 @@ function buildEmail(body: EmailRequestBody, appUrl: string, adminEmail: string) 
             <a href="${escapeHtml(startUrl)}" class="cta-btn">Launch Your Dashboard</a>
           </div>
           `,
-          "Sent by FrameworkTeam Support (support@frameworkteam.com)."
+          `Sent by ${supportName} (${supportEmail}).`
         ),
       };
     }
@@ -188,21 +201,21 @@ function buildEmail(body: EmailRequestBody, appUrl: string, adminEmail: string) 
         : "";
       return {
         to: [body.to],
-        subject: "Update on your FTChat access request",
+        subject: `Update on your ${appName} access request`,
         html: wrapEmailLayout(
-          "FTChat Access Request Update",
+          `${appName} Access Request Update`,
           "Request Declined",
           `
           <p class="body-text">Hi ${safeName},</p>
           <p class="body-text">
-            Thank you for your interest in FTChat. At this time, we were unable to approve your access request.
+            Thank you for your interest in ${escapeHtml(appName)}. At this time, we were unable to approve your access request.
           </p>
           ${reasonBlock}
           <p class="body-text">
-            If you believe this was a mistake or would like to share more details about your use case, please reply to this email or reach out to support@frameworkteam.com.
+            If you believe this was a mistake or would like to share more details about your use case, please reply to this email or reach out to ${escapeHtml(supportEmail)}.
           </p>
           `,
-          "Sent by FrameworkTeam Support (support@frameworkteam.com)."
+          `Sent by ${supportName} (${supportEmail}).`
         ),
       };
     }
@@ -211,7 +224,8 @@ function buildEmail(body: EmailRequestBody, appUrl: string, adminEmail: string) 
       if (!body.to || !body.inviteUrl) {
         throw new Error("Missing 'to' or 'inviteUrl' for team_invite");
       }
-      const orgName = escapeHtml(body.orgName || "FTChat Workspace");
+      const rawOrgName = body.orgName || defaultWorkspaceName;
+      const orgName = escapeHtml(rawOrgName);
       const inviterName = escapeHtml(body.inviterName || "A team administrator");
       const inviteRole = escapeHtml((body.inviteRole || "member").toUpperCase());
       const inviteUrl = escapeHtml(body.inviteUrl);
@@ -220,14 +234,14 @@ function buildEmail(body: EmailRequestBody, appUrl: string, adminEmail: string) 
       return {
         to: [body.to],
         subject: isReminder
-          ? `Reminder: You've been invited to join ${body.orgName || "FTChat Workspace"} on FTChat`
-          : `You've been invited to join ${body.orgName || "FTChat Workspace"} on FTChat`,
+          ? `Reminder: You've been invited to join ${rawOrgName} on ${appName}`
+          : `You've been invited to join ${rawOrgName} on ${appName}`,
         html: wrapEmailLayout(
-          isReminder ? `Invitation Reminder: Join ${body.orgName || "FTChat Workspace"}` : `Join ${body.orgName || "FTChat Workspace"} on FTChat`,
+          isReminder ? `Invitation Reminder: Join ${rawOrgName}` : `Join ${rawOrgName} on ${appName}`,
           `Role: ${inviteRole}`,
           `
           <p class="body-text">
-            ${isReminder ? "This is a reminder that " : ""}<strong>${inviterName}</strong> has invited you to join the <strong>${orgName}</strong> team workspace as an <strong>${inviteRole}</strong> on FTChat.
+            ${isReminder ? "This is a reminder that " : ""}<strong>${inviterName}</strong> has invited you to join the <strong>${orgName}</strong> team workspace as an <strong>${inviteRole}</strong> on ${escapeHtml(appName)}.
           </p>
           <p class="body-text">
             Click the button below to accept your invitation and access your team dashboard:
@@ -309,11 +323,20 @@ serve(async (req: Request) => {
     }
 
     const body = (await req.json()) as EmailRequestBody;
-    const fromEmail = Deno.env.get("RESEND_FROM_EMAIL") || DEFAULT_FROM_EMAIL;
-    const adminEmail = Deno.env.get("ADMIN_NOTIFICATION_EMAIL") || DEFAULT_ADMIN_EMAIL;
-    const appUrl = body.appUrl || Deno.env.get("APP_URL") || "http://localhost:3000";
+    const appName = Deno.env.get("APP_NAME")?.trim() || DEFAULT_APP_NAME;
+    const supportEmail = Deno.env.get("SUPPORT_EMAIL")?.trim() || DEFAULT_SUPPORT_EMAIL;
+    const supportName = Deno.env.get("SUPPORT_NAME")?.trim() || `${appName} Support`;
+    const defaultFromEmail = `${supportName} <${supportEmail}>`;
+    const fromEmail = Deno.env.get("RESEND_FROM_EMAIL")?.trim() || defaultFromEmail;
+    const adminEmail = Deno.env.get("ADMIN_NOTIFICATION_EMAIL")?.trim() || supportEmail;
+    const replyToEmail = Deno.env.get("RESEND_REPLY_TO_EMAIL")?.trim() || supportEmail;
+    const appUrl = body.appUrl || Deno.env.get("APP_URL")?.trim() || "http://localhost:3000";
 
-    const built = buildEmail(body, appUrl, adminEmail);
+    const built = buildEmail(body, appUrl, adminEmail, {
+      appName,
+      supportName,
+      supportEmail,
+    });
 
     const resendRes = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -324,7 +347,7 @@ serve(async (req: Request) => {
       body: JSON.stringify({
         from: fromEmail,
         to: built.to,
-        reply_to: DEFAULT_ADMIN_EMAIL,
+        reply_to: replyToEmail,
         subject: built.subject,
         html: built.html,
       }),

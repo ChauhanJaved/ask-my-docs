@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { Metadata } from "next";
+import { siteConfig } from "@/config/site";
 import {
   JsonLd,
   getSoftwareAppJsonLd,
@@ -18,17 +19,17 @@ export const metadata: Metadata = {
     canonical: "/pricing",
   },
   openGraph: {
-    title: "Pricing Plans & Tiers — FTChat AI Support Assistant",
+    title: `Pricing Plans & Tiers — ${siteConfig.name} AI Support Assistant`,
     description:
       "Simple, transparent pricing for AI support chatbots. Choose from Free, Starter ($29/mo), Pro ($79/mo), and Business ($249/mo) tiers.",
     url: "/pricing",
-    siteName: "FTChat",
+    siteName: siteConfig.name,
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "FTChat Pricing Plans",
+        alt: `${siteConfig.name} Pricing Plans`,
         type: "image/png",
       },
     ],
@@ -36,9 +37,13 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    site: "@ftchat",
-    creator: "@ftchat",
-    title: "Pricing Plans & Tiers — FTChat",
+    ...(siteConfig.social.twitterHandle
+      ? {
+          site: siteConfig.social.twitterHandle,
+          creator: siteConfig.social.twitterHandle,
+        }
+      : {}),
+    title: `Pricing Plans & Tiers — ${siteConfig.name}`,
     description: "Simple, transparent pricing for AI support chatbots.",
     images: ["/twitter-image.png"],
   },

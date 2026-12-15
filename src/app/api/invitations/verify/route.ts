@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/utils/supabase/admin";
+import { siteConfig } from "@/config/site";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -47,7 +48,7 @@ export async function GET(req: Request) {
       valid: true,
       email: invitation.email,
       role: invitation.role,
-      organizationName: org?.name || "FTChat Workspace",
+      organizationName: org?.name || siteConfig.defaultWorkspaceName,
       expiresAt: invitation.expires_at,
     });
   } catch (err) {

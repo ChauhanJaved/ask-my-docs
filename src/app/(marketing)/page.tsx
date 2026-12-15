@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LandingPageClient } from "./LandingPageClient";
+import { siteConfig } from "@/config/site";
 import {
   JsonLd,
   getOrganizationJsonLd,
@@ -18,17 +19,17 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "FTChat — Instant AI Support Chatbot for Your Website",
+    title: `${siteConfig.name} — Instant AI Support Chatbot for Your Website`,
     description:
       "Upload docs or crawl website URLs. Deliver accurate, cited RAG AI customer support with seamless human handoff.",
     url: "/",
-    siteName: "FTChat",
+    siteName: siteConfig.name,
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "FTChat — Instant AI Support Chatbot from Your Knowledge Base",
+        alt: `${siteConfig.name} — Instant AI Support Chatbot from Your Knowledge Base`,
         type: "image/png",
       },
     ],
@@ -36,9 +37,13 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    site: "@ftchat",
-    creator: "@ftchat",
-    title: "FTChat — Instant AI Support Chatbot from Your Docs",
+    ...(siteConfig.social.twitterHandle
+      ? {
+          site: siteConfig.social.twitterHandle,
+          creator: siteConfig.social.twitterHandle,
+        }
+      : {}),
+    title: `${siteConfig.name} — Instant AI Support Chatbot from Your Docs`,
     description:
       "Upload docs or crawl website URLs. Deliver accurate, cited RAG AI customer support.",
     images: ["/twitter-image.png"],
@@ -49,7 +54,7 @@ const LANDING_FAQS = [
   {
     question: "Which file formats are supported for document ingestion?",
     answer:
-      "FTChat supports PDF files, Markdown (.md), plaintext (.txt), and Word documents (.docx). Additionally, we provide an automatic URL web crawler that scraps, cleans, and segments content directly from public documentation links.",
+      `${siteConfig.name} supports PDF files, Markdown (.md), plaintext (.txt), and Word documents (.docx). Additionally, we provide an automatic URL web crawler that scraps, cleans, and segments content directly from public documentation links.`,
   },
   {
     question: "Can I customize the look and feel of the widget?",
@@ -64,7 +69,7 @@ const LANDING_FAQS = [
   {
     question: "Is my customer data secure?",
     answer:
-      "Absolutely. Security is central to FTChat. All document contents are stored inside isolated Supabase databases with Row Level Security (RLS) policies. We do not use your proprietary documents to train public foundational LLM models.",
+      `Absolutely. Security is central to ${siteConfig.name}. All document contents are stored inside isolated Supabase databases with Row Level Security (RLS) policies. We do not use your proprietary documents to train public foundational LLM models.`,
   },
   {
     question: "What happens if I exceed my monthly message limits?",

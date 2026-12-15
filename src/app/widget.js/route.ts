@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
+import { siteConfig } from "@/config/site";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   const reqOrigin = new URL(request.url).origin;
+  const logPrefix = JSON.stringify(`[${siteConfig.name}]`);
 
   const script = `(function() {
   try {
@@ -38,7 +40,7 @@ export async function GET(request: Request) {
     }
 
     if (!widgetId) {
-      console.warn('[FTChat] Missing data-widget-id attribute on widget script.');
+      console.warn(${logPrefix} + ' Missing data-widget-id attribute on widget script.');
       return;
     }
 
@@ -212,10 +214,10 @@ export async function GET(request: Request) {
         }
       })
       .catch(function(err) {
-        console.warn('[FTChat] Failed to initialize widget:', err && err.message ? err.message : err);
+        console.warn(${logPrefix} + ' Failed to initialize widget:', err && err.message ? err.message : err);
       });
   } catch (err) {
-    console.warn('[FTChat] Loader error:', err);
+    console.warn(${logPrefix} + ' Loader error:', err);
   }
 })();
 `;

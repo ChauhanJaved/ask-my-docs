@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/utils/supabase/admin";
 import { sendEmailViaEdgeFunction } from "@/lib/email-edge";
+import { siteConfig } from "@/config/site";
 
 /**
  * Atomically claims the one-time signup notification slot for a pending user
@@ -31,7 +32,7 @@ export async function notifyPendingSignupIfNeeded(
     return { sent: false, skipped: true };
   }
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const appUrl = siteConfig.url;
 
   const [welcomeRes, adminRes] = await Promise.all([
     sendEmailViaEdgeFunction({

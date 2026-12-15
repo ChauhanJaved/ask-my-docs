@@ -44,16 +44,18 @@ export function Footer() {
                 FAQs
               </Link>
             </li>
-            <li>
-              <a
-                href={siteConfig.links.contact}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
-              >
-                Contact
-              </a>
-            </li>
+            {siteConfig.links.contact && (
+              <li>
+                <a
+                  href={siteConfig.links.contact}
+                  target={siteConfig.links.contact.startsWith("mailto:") ? undefined : "_blank"}
+                  rel={siteConfig.links.contact.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+                  className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
+                >
+                  Contact
+                </a>
+              </li>
+            )}
             <li>
               <Link href="/login" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
                 Log In
@@ -71,34 +73,44 @@ export function Footer() {
       {/* Copyright Bar */}
       <div className="max-w-7xl mx-auto px-6 pt-8 border-t border-neutral-200 dark:border-neutral-800 flex flex-col sm:flex-row items-center justify-between text-neutral-400 dark:text-neutral-500 gap-4">
         <p>© {new Date().getFullYear()}{" "}
-          <a
-            href={siteConfig.company.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors underline underline-offset-2"
-          >
-            {siteConfig.company.name}
-          </a>
+          {siteConfig.company.url ? (
+            <a
+              href={siteConfig.company.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors underline underline-offset-2"
+            >
+              {siteConfig.company.name || siteConfig.name}
+            </a>
+          ) : (
+            <span>{siteConfig.company.name || siteConfig.name}</span>
+          )}
           . All rights reserved.
         </p>
-        <div className="flex items-center space-x-6">
-          <a
-            href={siteConfig.links.privacy}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors"
-          >
-            Privacy Policy
-          </a>
-          <a
-            href={siteConfig.links.terms}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors"
-          >
-            Terms of Use
-          </a>
-        </div>
+        {(siteConfig.links.privacy || siteConfig.links.terms) && (
+          <div className="flex items-center space-x-6">
+            {siteConfig.links.privacy && (
+              <a
+                href={siteConfig.links.privacy}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors"
+              >
+                Privacy Policy
+              </a>
+            )}
+            {siteConfig.links.terms && (
+              <a
+                href={siteConfig.links.terms}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors"
+              >
+                Terms of Use
+              </a>
+            )}
+          </div>
+        )}
       </div>
     </footer>
   );

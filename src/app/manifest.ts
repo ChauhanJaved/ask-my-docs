@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
+import { siteConfig } from "@/config/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "FTChat | Instant AI Support Chatbot",
-    short_name: "FTChat",
-    description: "Businesses upload their docs, FAQs, and files, and get an embeddable AI chat widget for their website.",
+    name: `${siteConfig.name} | Instant AI Support Chatbot`,
+    short_name: siteConfig.name,
+    description: siteConfig.description,
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

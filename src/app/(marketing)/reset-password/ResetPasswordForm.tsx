@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { TurnstileWidget } from "@/components/ui/turnstile-widget";
 import { createBrowserSupabaseClient } from "@/utils/supabase/client";
+import { siteConfig } from "@/config/site";
 
 export function ResetPasswordForm() {
   const [email, setEmail] = useState("");
@@ -56,7 +57,7 @@ export function ResetPasswordForm() {
       <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg shadow-sm p-8 w-full max-w-md transition-colors">
         <div className="text-center mb-8">
           <Link href="/" className="text-2xl font-bold font-display text-brand-600 dark:text-brand-400">
-            FTChat
+            {siteConfig.name}
           </Link>
           <h1 className="mt-4 text-xl font-semibold text-neutral-900 dark:text-white">Reset your password</h1>
           <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">

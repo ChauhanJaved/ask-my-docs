@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/utils/supabase/admin";
+import { siteConfig } from "@/config/site";
 
 export type SendEmailPayload =
   | {
@@ -58,8 +59,7 @@ export async function sendEmailViaEdgeFunction(
         ...payload,
         appUrl:
           ("appUrl" in payload ? payload.appUrl : undefined) ||
-          process.env.NEXT_PUBLIC_APP_URL ||
-          "http://localhost:3000",
+          siteConfig.url,
       },
       headers: {
         Authorization: `Bearer ${serviceRoleKey}`,

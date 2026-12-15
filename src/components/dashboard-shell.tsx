@@ -54,18 +54,20 @@ export function DashboardShell({
     <div className="flex flex-col h-screen bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 font-sans transition-colors duration-300 overflow-hidden">
       {/* Top Fixed Header Bar */}
       <header className="h-16 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 flex items-center justify-between px-4 sm:px-6 lg:px-8 shrink-0 transition-colors z-30">
-        {/* Left Side: Landing Page Style FTChat Logo */}
+        {/* Left Side: Brand Logo */}
         <Link href="/dashboard" className="flex items-center space-x-2 sm:space-x-3 group shrink-0">
           <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-tr from-brand-600 to-ai-500 flex items-center justify-center shadow-md shadow-brand-500/20 group-hover:scale-105 transition-transform duration-200">
             <Bot className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
           </div>
           <div className="flex flex-col">
             <span className="text-base sm:text-lg font-bold font-display text-neutral-950 dark:text-white tracking-tight leading-none">
-              FTChat
+              {siteConfig.name}
             </span>
-            <span className="text-[10px] text-neutral-500 dark:text-neutral-400 font-medium tracking-wide mt-0.5">
-              by {siteConfig.company.name}
-            </span>
+            {siteConfig.company.name && (
+              <span className="text-[10px] text-neutral-500 dark:text-neutral-400 font-medium tracking-wide mt-0.5">
+                by {siteConfig.company.name}
+              </span>
+            )}
           </div>
         </Link>
 
@@ -97,7 +99,7 @@ export function DashboardShell({
                       <Bot className="w-4 h-4 text-white" />
                     </div>
                     <span className="font-bold text-neutral-950 dark:text-white font-display">
-                      FTChat
+                      {siteConfig.name}
                     </span>
                   </div>
                 </SheetTitle>

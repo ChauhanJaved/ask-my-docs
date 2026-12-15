@@ -1,27 +1,28 @@
 import type { Metadata } from "next";
 import { ResetPasswordForm } from "./ResetPasswordForm";
 import { JsonLd, getBreadcrumbJsonLd } from "@/components/seo/JsonLd";
+import { siteConfig } from "@/config/site";
 
 export const dynamic = "force-static";
 
 export const metadata: Metadata = {
   title: "Reset Password",
   description:
-    "Reset your password for your FTChat account to regain access to your AI chatbot workspace.",
+    `Reset your password for your ${siteConfig.name} account to regain access to your AI chatbot workspace.`,
   alternates: {
     canonical: "/reset-password",
   },
   openGraph: {
-    title: "Reset Password — FTChat",
-    description: "Reset your password for your FTChat account.",
+    title: `Reset Password — ${siteConfig.name}`,
+    description: `Reset your password for your ${siteConfig.name} account.`,
     url: "/reset-password",
-    siteName: "FTChat",
+    siteName: siteConfig.name,
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "FTChat Reset Password",
+        alt: `${siteConfig.name} Reset Password`,
         type: "image/png",
       },
     ],
@@ -29,10 +30,14 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    site: "@ftchat",
-    creator: "@ftchat",
-    title: "Reset Password — FTChat",
-    description: "Reset your password for your FTChat account.",
+    ...(siteConfig.social.twitterHandle
+      ? {
+          site: siteConfig.social.twitterHandle,
+          creator: siteConfig.social.twitterHandle,
+        }
+      : {}),
+    title: `Reset Password — ${siteConfig.name}`,
+    description: `Reset your password for your ${siteConfig.name} account.`,
     images: ["/twitter-image.png"],
   },
   robots: {

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { siteConfig } from "@/config/site";
 import {
   Sparkles,
   Upload,
@@ -39,7 +40,7 @@ const PRESETS = [
   },
   {
     question: "How do I embed the chat widget?",
-    answer: "You copy a single line of script tag from your FTChat settings dashboard and paste it right before the closing </body> tag of your website. It loads asynchronously, meaning it won't impact your site's SEO or loading speeds.",
+    answer: `You copy a single line of script tag from your ${siteConfig.name} settings dashboard and paste it right before the closing </body> tag of your website. It loads asynchronously, meaning it won't impact your site's SEO or loading speeds.`,
     citations: ["Widget_Embed.md (Line 12)"]
   }
 ];
@@ -50,7 +51,7 @@ export function LandingPageClient() {
     {
       id: "init",
       sender: "bot",
-      text: "Hi! I'm the FTChat AI Assistant. Click one of the test questions below to see how I retrieve answers from your documentation in real-time!",
+      text: `Hi! I'm the ${siteConfig.name} AI Assistant. Click one of the test questions below to see how I retrieve answers from your documentation in real-time!`,
       timestamp: "12:00 PM"
     }
   ]);
@@ -95,7 +96,7 @@ export function LandingPageClient() {
       {
         id: "init",
         sender: "bot",
-        text: "Hi! I'm the FTChat AI Assistant. Click one of the test questions below to see how I retrieve answers from your documentation in real-time!",
+        text: `Hi! I'm the ${siteConfig.name} AI Assistant. Click one of the test questions below to see how I retrieve answers from your documentation in real-time!`,
         timestamp: "12:00 PM"
       }
     ]);
@@ -118,7 +119,7 @@ export function LandingPageClient() {
         "Up to 5 documents (PDF, MD, TXT)",
         "100 chat messages / month",
         "Standard semantic search accuracy",
-        "FTChat branding on widget",
+        `${siteConfig.name} branding on widget`,
         "Community support access"
       ],
       cta: "Get Started Free",
@@ -166,7 +167,7 @@ export function LandingPageClient() {
   const faqs = [
     {
       q: "Which file formats are supported for document ingestion?",
-      a: "FTChat supports PDF files, Markdown (.md), plaintext (.txt), and Word documents (.docx). Additionally, we provide an automatic URL web crawler that scraps, cleans, and segments content directly from public documentation links."
+      a: `${siteConfig.name} supports PDF files, Markdown (.md), plaintext (.txt), and Word documents (.docx). Additionally, we provide an automatic URL web crawler that scraps, cleans, and segments content directly from public documentation links.`
     },
     {
       q: "Can I customize the look and feel of the widget?",
@@ -178,7 +179,7 @@ export function LandingPageClient() {
     },
     {
       q: "Is my customer data secure?",
-      a: "Absolutely. Security is central to FTChat. All document contents are stored inside isolated Supabase databases with Row Level Security (RLS) policies. We do not use your proprietary documents to train public foundational LLM models."
+      a: `Absolutely. Security is central to ${siteConfig.name}. All document contents are stored inside isolated Supabase databases with Row Level Security (RLS) policies. We do not use your proprietary documents to train public foundational LLM models.`
     },
     {
       q: "What happens if I exceed my monthly message limits?",
@@ -286,7 +287,7 @@ export function LandingPageClient() {
                   AI
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold leading-none">FTChat Assistant</h4>
+                  <h4 className="text-sm font-bold leading-none">{siteConfig.defaultAssistantName}</h4>
                   <span className="text-[10px] text-brand-100 flex items-center mt-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse" />
                     Answers from local documentation
@@ -528,7 +529,7 @@ export function LandingPageClient() {
                       Upload or Crawl Documentation
                     </h4>
                     <p className="text-neutral-500 dark:text-neutral-400 text-xs mt-1.5 leading-relaxed">
-                      Upload PDFs, FAQs, or paste documentation website URLs. FTChat auto-segments the content into vectorized context chunks.
+                      Upload PDFs, FAQs, or paste documentation website URLs. {siteConfig.name} auto-segments the content into vectorized context chunks.
                     </p>
                   </div>
                 </div>
@@ -695,13 +696,13 @@ export function LandingPageClient() {
                       </span>
                     </div>
                     <code>
-                      {`<!-- FTChat Chat Widget Loader -->`}
+                      {`<!-- ${siteConfig.name} Chat Widget Loader -->`}
                       <br />
                       {`<script`}
                       <br />
                       {`  async`}
                       <br />
-                      {`  src="https://cdn.ftchat.com/widget.js"`}
+                      {`  src="${siteConfig.url}/widget.js"`}
                       <br />
                       {`  data-org-id="org_8d5c2a19ff"`}
                       <br />
@@ -893,7 +894,7 @@ export function LandingPageClient() {
             Deploy Your AI Assistant in Minutes
           </h2>
           <p className="text-neutral-400 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
-            Join other software builders using FTChat to automate customer FAQs, reduce ticket volume, and index code documentation.
+            Join other software builders using {siteConfig.name} to automate customer FAQs, reduce ticket volume, and index code documentation.
           </p>
           <div className="pt-4 flex flex-col sm:flex-row space-y-3.5 sm:space-y-0 sm:space-x-4 justify-center">
             <Link href="/signup" className="w-full sm:w-auto">

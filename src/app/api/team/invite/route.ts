@@ -3,6 +3,7 @@ import { createClient } from "@/utils/supabase/server";
 import { createAdminClient } from "@/utils/supabase/admin";
 import { sendEmailViaEdgeFunction } from "@/lib/email-edge";
 import { requireApprovedUser } from "@/lib/auth-guards";
+import { siteConfig } from "@/config/site";
 
 export async function POST(req: Request) {
   try {
@@ -50,7 +51,7 @@ export async function POST(req: Request) {
       .eq("id", profile.organization_id)
       .single();
 
-    const orgName = org?.name || "FTChat Workspace";
+    const orgName = org?.name || siteConfig.defaultWorkspaceName;
     const inviterName = profile.full_name || profile.email || "A team administrator";
 
     const adminSupabase = createAdminClient();
@@ -106,7 +107,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: insertError.message || "Failed to save invitation" }, { status: 500 });
     }
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    const appUrl = siteConfig.url;
     const inviteUrl = `${appUrl}/accept-invite?token=${invitation.token}`;
 
     // 4. Send invitation email via Supabase Edge Function

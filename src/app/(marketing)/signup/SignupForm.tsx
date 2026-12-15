@@ -8,6 +8,7 @@ import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { createBrowserSupabaseClient } from "@/utils/supabase/client";
 import { CheckCircle2 } from "lucide-react";
+import { siteConfig } from "@/config/site";
 
 function SignupFormContent() {
   const [email, setEmail] = useState("");
@@ -120,7 +121,7 @@ function SignupFormContent() {
       <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg shadow-sm p-8 w-full max-w-md transition-colors">
         <div className="text-center mb-8">
           <Link href="/" className="text-2xl font-bold font-display text-brand-600 dark:text-brand-400">
-            FTChat
+            {siteConfig.name}
           </Link>
           <h1 className="mt-4 text-xl font-semibold text-neutral-900 dark:text-white">Create your account</h1>
           {token ? (
@@ -152,7 +153,7 @@ function SignupFormContent() {
               We sent a confirmation link to <strong>{email}</strong>.{" "}
               {token
                 ? "After confirming, you can accept your team invitation."
-                : "Once verified, your account will be reviewed by FrameworkTeam Support before unlocking your Free Trial dashboard."}
+                : `Once verified, your account will be reviewed by ${siteConfig.support.name} before unlocking your Free Trial dashboard.`}
             </p>
             <div className="pt-2">
               <Link href={loginLink}>
@@ -216,7 +217,7 @@ function SignupFormContent() {
           {!token && (
             <div>
               <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1" htmlFor="signup-note">
-                How do you plan to use FTChat? <span className="text-xs font-normal text-neutral-400">(Optional)</span>
+                How do you plan to use {siteConfig.name}? <span className="text-xs font-normal text-neutral-400">(Optional)</span>
               </label>
               <textarea
                 id="signup-note"

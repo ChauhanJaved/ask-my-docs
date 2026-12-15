@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { createBrowserSupabaseClient } from "@/utils/supabase/client";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { siteConfig } from "@/config/site";
 import {
   User,
   Shield,
@@ -204,7 +205,7 @@ export function ProfileSettingsView({ initialFullName, userEmail }: ProfileSetti
       // Enroll new TOTP factor
       const { data, error } = await supabase.auth.mfa.enroll({
         factorType: "totp",
-        issuer: "FTChat",
+        issuer: siteConfig.name,
       });
 
       if (error) throw error;

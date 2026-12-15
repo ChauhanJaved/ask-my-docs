@@ -32,19 +32,21 @@ const PLAN_RANK: Record<PaidPlan, number> = {
 const VALID_INTERVALS = ["monthly", "yearly"] as const;
 type ValidInterval = typeof VALID_INTERVALS[number];
 
+const productPrefix = Deno.env.get("FASTSPRING_PRODUCT_PREFIX")?.trim() || "ftchat";
+
 // Authoritative FastSpring product catalog map (never trust client-supplied product path)
 const PLAN_PRODUCT_MAP: Record<PaidPlan, Record<ValidInterval, string>> = {
   starter: {
-    monthly: "ftchat-starter-monthly",
-    yearly: "ftchat-starter-yearly",
+    monthly: `${productPrefix}-starter-monthly`,
+    yearly: `${productPrefix}-starter-yearly`,
   },
   pro: {
-    monthly: "ftchat-pro-monthly",
-    yearly: "ftchat-pro-yearly",
+    monthly: `${productPrefix}-pro-monthly`,
+    yearly: `${productPrefix}-pro-yearly`,
   },
   business: {
-    monthly: "ftchat-business-monthly",
-    yearly: "ftchat-business-yearly",
+    monthly: `${productPrefix}-business-monthly`,
+    yearly: `${productPrefix}-business-yearly`,
   },
 };
 

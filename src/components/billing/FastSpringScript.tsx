@@ -2,8 +2,9 @@
 
 import Script from "next/script";
 import { useEffect } from "react";
+import { siteConfig } from "@/config/site";
 
-export const FASTSPRING_POPUP_STOREFRONT = "frameworkteam.test.onfastspring.com/popup-frameworkteam";
+export const FASTSPRING_POPUP_STOREFRONT = siteConfig.billing.fastspring.popupStorefront;
 
 declare global {
   interface Window {
@@ -47,7 +48,7 @@ export function FastSpringScript({ onPopupClosed }: FastSpringScriptProps) {
       src="https://sbl.onfastspring.com/sbl/1.0.9/fastspring-builder.min.js"
       data-storefront={FASTSPRING_POPUP_STOREFRONT}
       data-popup-closed="onFastSpringPopupClosed"
-      data-test="true"
+      data-test={siteConfig.billing.fastspring.testMode ? "true" : "false"}
       data-debug="false"
       strategy="afterInteractive"
     />
@@ -75,7 +76,7 @@ export function openFastSpringCheckout(productId: string, organizationId: string
 
     // Push test mode flag, product & organization tag to FastSpring popup builder
     window.fastspring.builder.push({
-      test: true,
+      test: siteConfig.billing.fastspring.testMode,
       products: [{ path: productId, quantity: 1 }],
       tags: {
         organization_id: organizationId,
@@ -107,7 +108,7 @@ export function openFastSpringAccountPortal() {
   }
 
   // Direct FastSpring Account Portal fallback URL
-  const portalUrl = `https://frameworkteam.test.onfastspring.com/account`;
+  const portalUrl = siteConfig.billing.fastspring.accountPortalUrl;
   window.open(portalUrl, "_blank", "noopener,noreferrer");
 }
 

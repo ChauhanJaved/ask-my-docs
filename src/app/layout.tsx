@@ -29,10 +29,10 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: "FTChat | Turn your docs into an instant AI support chatbot",
-    template: "%s | FTChat",
+    default: `${siteConfig.name} | ${siteConfig.tagline}`,
+    template: `%s | ${siteConfig.name}`,
   },
-  description: "Businesses upload their docs, FAQs, and files, and get an embeddable AI chat widget for their website.",
+  description: siteConfig.description,
   metadataBase: new URL(siteConfig.url),
   manifest: "/manifest.json",
   icons: {
@@ -48,19 +48,19 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "FTChat",
+    title: siteConfig.name,
   },
   openGraph: {
-    title: "FTChat | Turn your docs into an instant AI support chatbot",
-    description: "Businesses upload their docs, FAQs, and files, and get an embeddable AI chat widget for their website.",
+    title: `${siteConfig.name} | ${siteConfig.tagline}`,
+    description: siteConfig.description,
     url: siteConfig.url,
-    siteName: "FTChat",
+    siteName: siteConfig.name,
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "FTChat — Instant AI Support Chatbot from Your Knowledge Base",
+        alt: `${siteConfig.name} — Instant AI Support Chatbot from Your Knowledge Base`,
         type: "image/png",
       },
     ],
@@ -69,10 +69,14 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    site: "@ftchat",
-    creator: "@ftchat",
-    title: "FTChat | Turn your docs into an instant AI support chatbot",
-    description: "Businesses upload their docs, FAQs, and files, and get an embeddable AI chat widget for their website.",
+    ...(siteConfig.social.twitterHandle
+      ? {
+          site: siteConfig.social.twitterHandle,
+          creator: siteConfig.social.twitterHandle,
+        }
+      : {}),
+    title: `${siteConfig.name} | ${siteConfig.tagline}`,
+    description: siteConfig.description,
     images: ["/twitter-image.png"],
   },
   robots: {

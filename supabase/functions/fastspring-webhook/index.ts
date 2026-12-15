@@ -6,13 +6,15 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-fs-signature",
 };
 
+const productPrefix = (Deno.env.get("FASTSPRING_PRODUCT_PREFIX")?.trim() || "ftchat").toLowerCase();
+
 const PRODUCT_TO_PLAN: Record<string, string> = {
-  "ftchat-starter-monthly": "starter",
-  "ftchat-starter-yearly": "starter",
-  "ftchat-pro-monthly": "pro",
-  "ftchat-pro-yearly": "pro",
-  "ftchat-business-monthly": "business",
-  "ftchat-business-yearly": "business",
+  [`${productPrefix}-starter-monthly`]: "starter",
+  [`${productPrefix}-starter-yearly`]: "starter",
+  [`${productPrefix}-pro-monthly`]: "pro",
+  [`${productPrefix}-pro-yearly`]: "pro",
+  [`${productPrefix}-business-monthly`]: "business",
+  [`${productPrefix}-business-yearly`]: "business",
 };
 
 /**

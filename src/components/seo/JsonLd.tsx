@@ -18,20 +18,18 @@ export function JsonLd({ data }: JsonLdProps) {
 }
 
 /**
- * Returns Organization Schema.org structure for FTChat brand entity
+ * Returns Organization Schema.org structure for the configured brand entity
  */
 export function getOrganizationJsonLd() {
   const baseUrl = siteConfig.url;
+  const sameAs = [siteConfig.links.twitter, siteConfig.links.github].filter(Boolean);
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: siteConfig.company.name,
-    url: siteConfig.company.url,
+    name: siteConfig.company.name || siteConfig.name,
+    url: siteConfig.company.url || baseUrl,
     logo: `${baseUrl}/icon-192.png`,
-    sameAs: [
-      siteConfig.links.twitter,
-      siteConfig.links.github,
-    ],
+    ...(sameAs.length > 0 ? { sameAs } : {}),
     description: siteConfig.description,
   };
 }

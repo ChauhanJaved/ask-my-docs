@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Send, RotateCcw, X, Bot, FileText, Sparkles } from "lucide-react";
 import type { PublicWidgetConfig } from "@/lib/widget-utils";
+import { siteConfig } from "@/config/site";
 
 interface CitationSource {
   documentId: string;
@@ -435,7 +436,7 @@ export function WidgetChatClient({
         {config.showBranding && (
           <div className="mt-2 flex items-center justify-center gap-1 text-[10px] text-neutral-400">
             <Sparkles className="h-2.5 w-2.5" />
-            <span>Powered by FTChat</span>
+            <span>Powered by {siteConfig.name}</span>
           </div>
         )}
       </form>
