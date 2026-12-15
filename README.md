@@ -18,7 +18,7 @@ FTChat is an open-source, multi-tenant AI support assistant that lets businesses
 - **Database, Auth & Edge Functions:** Supabase (Postgres, `pgvector`, Row Level Security, Deno Edge Functions)
 - **Email:** Resend (via Supabase `send-email` Edge Function)
 - **Billing:** FastSpring (Popup Storefront + Supabase Edge Function webhooks)
-- **AI:** Gemini, NVIDIA NIM, and Hugging Face (configurable LLM & 768-dim embedding providers)
+- **AI:** Gemini and Hugging Face (configurable LLM & 768-dim embedding providers)
 - **Bot Protection:** Cloudflare Turnstile
 
 ---

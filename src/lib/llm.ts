@@ -16,22 +16,19 @@ function cleanApiKey(key?: string): string {
   return key.trim().replace(/^["']|["']$/g, "");
 }
 
-function getPreferredProvider(): "gemini" | "nvidia" | "huggingface" {
+function getPreferredProvider(): "gemini" | "huggingface" {
   const preferred = (process.env.LLM_PROVIDER || "auto").toLowerCase();
   const hasGemini = Boolean(cleanApiKey(process.env.GEMINI_API_KEY));
-  const hasNvidia = Boolean(cleanApiKey(process.env.NVIDIA_NIM_API_KEY));
   const hasHf = Boolean(cleanApiKey(process.env.HUGGINGFACE_API_KEY));
 
-  if (preferred === "nvidia" && hasNvidia) return "nvidia";
   if (preferred === "gemini" && hasGemini) return "gemini";
   if (preferred === "huggingface" && hasHf) return "huggingface";
 
   if (hasGemini) return "gemini";
-  if (hasNvidia) return "nvidia";
   if (hasHf) return "huggingface";
 
   throw new Error(
-    "No LLM API key configured. Please set GEMINI_API_KEY, NVIDIA_NIM_API_KEY, or HUGGINGFACE_API_KEY."
+    "No LLM API key configured. Please set GEMINI_API_KEY or HUGGINGFACE_API_KEY."
   );
 }
 
@@ -45,14 +42,6 @@ export async function generateChatCompletion(
 
   if (provider === "gemini") {
     return callGeminiGenerate(options);
-  }
-  if (provider === "nvidia") {
-    return callOpenAICompatible(
-      "https://integrate.api.nvidia.com/v1/chat/completions",
-      cleanApiKey(process.env.NVIDIA_NIM_API_KEY),
-      "meta/llama-3.1-70b-instruct",
-      options
-    );
   }
   return callOpenAICompatible(
     "https://router.huggingface.co/v1/chat/completions",
