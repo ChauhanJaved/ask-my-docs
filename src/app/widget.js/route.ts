@@ -65,36 +65,40 @@ export async function GET(request: Request) {
       var shadow = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
 
       var styleEl = document.createElement('style');
+      var sideProp = isLeft ? 'left' : 'right';
+      var insetSide = isLeft ? 'env(safe-area-inset-left, 0px)' : 'env(safe-area-inset-right, 0px)';
       styleEl.textContent = [
         ':host { all: initial; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }',
         '.ftchat-launcher {',
         '  position: fixed;',
-        '  bottom: 20px;',
-        '  ' + (isLeft ? 'left: 20px;' : 'right: 20px;'),
+        '  bottom: calc(20px + env(safe-area-inset-bottom, 0px));',
+        '  ' + sideProp + ': calc(20px + ' + insetSide + ');',
         '  width: 56px;',
         '  height: 56px;',
         '  border-radius: 9999px;',
         '  border: none;',
         '  cursor: pointer;',
+        '  touch-action: manipulation;',
         '  display: flex;',
         '  align-items: center;',
         '  justify-content: center;',
         '  color: #ffffff;',
         '  background: ' + primaryColor + ';',
         '  box-shadow: 0 10px 25px -5px rgba(0,0,0,0.25), 0 4px 10px -2px rgba(0,0,0,0.12);',
-        '  transition: transform 0.2s cubic-bezier(0.16,1,0.3,1), box-shadow 0.2s ease;',
-        '  z-index: 2147483647;',
+        '  transition: transform 0.2s cubic-bezier(0.16,1,0.3,1), box-shadow 0.2s ease, opacity 0.18s ease;',
+        '  z-index: 2147483646;',
         '}',
         '.ftchat-launcher:hover { transform: scale(1.06); box-shadow: 0 14px 30px -5px rgba(0,0,0,0.3); }',
         '.ftchat-launcher:active { transform: scale(0.96); }',
         '.ftchat-panel {',
         '  position: fixed;',
-        '  bottom: 88px;',
-        '  ' + (isLeft ? 'left: 20px;' : 'right: 20px;'),
-        '  width: 380px;',
-        '  max-width: calc(100vw - 24px);',
-        '  height: 580px;',
-        '  max-height: calc(100vh - 108px);',
+        '  bottom: calc(88px + env(safe-area-inset-bottom, 0px));',
+        '  ' + sideProp + ': calc(20px + ' + insetSide + ');',
+        '  width: 390px;',
+        '  max-width: calc(100vw - 32px);',
+        '  height: 600px;',
+        '  max-height: calc(100vh - 112px);',
+        '  max-height: calc(100dvh - 112px);',
         '  border-radius: 16px;',
         '  overflow: hidden;',
         '  box-shadow: 0 20px 50px -12px rgba(0,0,0,0.28), 0 0 0 1px rgba(0,0,0,0.08);',
@@ -116,15 +120,40 @@ export async function GET(request: Request) {
         '  border: none;',
         '  display: block;',
         '}',
-        '@media (max-width: 480px) {',
+        '@media (max-width: 1024px) and (min-width: 641px) {',
         '  .ftchat-panel {',
-        '    bottom: 82px;',
-        '    ' + (isLeft ? 'left: 12px;' : 'right: 12px;'),
-        '    width: calc(100vw - 24px);',
-        '    height: calc(100vh - 100px);',
-        '    max-height: calc(100vh - 100px);',
+        '    width: min(400px, calc(100vw - 32px));',
+        '    height: min(580px, calc(100vh - 108px));',
+        '    height: min(580px, calc(100dvh - 108px));',
         '  }',
-        '  .ftchat-launcher { bottom: 16px; ' + (isLeft ? 'left: 16px;' : 'right: 16px;') + ' }',
+        '}',
+        '@media (max-width: 640px), (max-height: 520px) and (max-width: 920px) {',
+        '  .ftchat-panel {',
+        '    top: 0;',
+        '    left: 0;',
+        '    right: 0;',
+        '    bottom: 0;',
+        '    width: 100vw;',
+        '    width: 100dvw;',
+        '    max-width: 100vw;',
+        '    height: 100vh;',
+        '    height: 100dvh;',
+        '    max-height: 100vh;',
+        '    max-height: 100dvh;',
+        '    border-radius: 0;',
+        '    box-shadow: none;',
+        '  }',
+        '  .ftchat-launcher {',
+        '    bottom: calc(16px + env(safe-area-inset-bottom, 0px));',
+        '    ' + sideProp + ': calc(16px + ' + insetSide + ');',
+        '  }',
+        '  .ftchat-launcher.open {',
+        '    opacity: 0;',
+        '    pointer-events: none;',
+        '  }',
+        '}',
+        '@media (prefers-reduced-motion: reduce) {',
+        '  .ftchat-launcher, .ftchat-panel { transition: none; }',
         '}'
       ].join('\\n');
 
@@ -156,12 +185,14 @@ export async function GET(request: Request) {
         }
         if (isOpen) {
           panel.classList.add('open');
+          btn.classList.add('open');
           panel.setAttribute('aria-hidden', 'false');
           btn.setAttribute('aria-expanded', 'true');
           btn.setAttribute('aria-label', 'Close chat');
           btn.innerHTML = closeIconSvg;
         } else {
           panel.classList.remove('open');
+          btn.classList.remove('open');
           panel.setAttribute('aria-hidden', 'true');
           btn.setAttribute('aria-expanded', 'false');
           btn.setAttribute('aria-label', 'Open ' + (config.botName || 'chat'));
@@ -171,6 +202,12 @@ export async function GET(request: Request) {
 
       btn.addEventListener('click', function() {
         setOpen(!isOpen);
+      });
+
+      document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && isOpen) {
+          setOpen(false);
+        }
       });
 
       window.addEventListener('message', function(event) {

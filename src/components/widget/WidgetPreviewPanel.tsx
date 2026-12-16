@@ -41,11 +41,11 @@ export function WidgetPreviewPanel({
   return (
     <div className="space-y-6">
       {/* Embed Code Card */}
-      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm space-y-4">
-        <div className="flex items-center justify-between gap-2 border-b border-neutral-200 dark:border-neutral-800 pb-3">
-          <div className="flex items-center gap-2">
-            <Code2 className="h-4 w-4 text-brand-600 dark:text-brand-400" />
-            <h3 className="font-semibold text-sm text-neutral-900 dark:text-white">
+      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 sm:p-5 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-neutral-800 pb-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <Code2 className="h-4 w-4 text-brand-600 dark:text-brand-400 shrink-0" />
+            <h3 className="font-semibold text-sm text-neutral-900 dark:text-white truncate">
               Install on Your Website
             </h3>
           </div>
@@ -53,7 +53,7 @@ export function WidgetPreviewPanel({
             href={`/widget/${widgetId}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs font-medium text-brand-600 dark:text-brand-400 hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-medium text-brand-600 dark:text-brand-400 hover:underline shrink-0"
           >
             <span>Test Page</span>
             <ExternalLink className="h-3 w-3" />
@@ -64,11 +64,11 @@ export function WidgetPreviewPanel({
           Paste this snippet before the closing <code className="px-1 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-[11px]">&lt;/body&gt;</code> tag on any page where you want this widget to appear.
         </p>
 
-        <div className="relative bg-neutral-950 text-neutral-100 rounded-lg p-3.5 font-mono text-[11px] leading-relaxed break-all border border-neutral-800">
+        <div className="relative bg-neutral-950 text-neutral-100 rounded-lg p-3 sm:p-3.5 font-mono text-[11px] leading-relaxed break-all overflow-x-auto border border-neutral-800">
           {scriptSnippet}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
             Knowledge scope: <strong className="text-neutral-700 dark:text-neutral-200">{docScopeLabel}</strong>
           </span>
@@ -76,7 +76,7 @@ export function WidgetPreviewPanel({
             type="button"
             size="sm"
             onClick={handleCopy}
-            className="bg-brand-600 hover:bg-brand-700 text-white text-xs"
+            className="w-full sm:w-auto min-h-[38px] sm:min-h-0 bg-brand-600 hover:bg-brand-700 text-white text-xs shrink-0"
           >
             {copied ? (
               <>
@@ -95,17 +95,17 @@ export function WidgetPreviewPanel({
 
       {/* Live Interactive Preview */}
       <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl overflow-hidden shadow-sm">
-        <div className="px-5 py-3.5 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-brand-600 dark:text-brand-400" />
-            <h3 className="font-semibold text-sm text-neutral-900 dark:text-white">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <Sparkles className="h-4 w-4 text-brand-600 dark:text-brand-400 shrink-0" />
+            <h3 className="font-semibold text-sm text-neutral-900 dark:text-white truncate">
               Live Interactive Preview
             </h3>
           </div>
           <button
             type="button"
             onClick={() => setPreviewOpen((v) => !v)}
-            className="text-xs font-medium text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+            className="text-xs font-medium text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white py-1 shrink-0 cursor-pointer"
           >
             {previewOpen ? "Collapse chat" : "Open chat"}
           </button>
@@ -117,7 +117,7 @@ export function WidgetPreviewPanel({
           </div>
         )}
 
-        <div className="relative h-[540px] bg-gradient-to-br from-neutral-100 via-neutral-50 to-brand-50/40 dark:from-neutral-950 dark:via-neutral-900 dark:to-brand-950/20 p-4 flex flex-col justify-between overflow-hidden">
+        <div className="relative h-[460px] sm:h-[520px] xl:h-[540px] bg-gradient-to-br from-neutral-100 via-neutral-50 to-brand-50/40 dark:from-neutral-950 dark:via-neutral-900 dark:to-brand-950/20 p-3 sm:p-4 flex flex-col justify-between overflow-hidden">
           {/* Simulated host website backdrop */}
           <div className="space-y-3 opacity-50 pointer-events-none select-none">
             <div className="flex items-center gap-2">
@@ -134,9 +134,9 @@ export function WidgetPreviewPanel({
           {/* Open Chat Window Preview */}
           {previewOpen && (
             <div
-              className={`absolute bottom-20 ${
-                config.position === "bottom-left" ? "left-4" : "right-4"
-              } w-[calc(100%-2rem)] max-w-[350px] h-[430px] rounded-2xl overflow-hidden shadow-2xl border border-neutral-200 dark:border-neutral-800 z-10`}
+              className={`absolute bottom-18 sm:bottom-20 ${
+                config.position === "bottom-left" ? "left-3 sm:left-4" : "right-3 sm:right-4"
+              } w-[calc(100%-1.5rem)] sm:w-[calc(100%-2rem)] max-w-[350px] h-[360px] sm:h-[420px] xl:h-[430px] rounded-2xl overflow-hidden shadow-2xl border border-neutral-200 dark:border-neutral-800 z-10`}
             >
               <WidgetChatClient
                 key={widgetId}

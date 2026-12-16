@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { Send, RotateCcw, X, Bot, FileText, Sparkles } from "lucide-react";
 import type { PublicWidgetConfig } from "@/lib/widget-utils";
 import { siteConfig } from "@/config/site";
@@ -64,6 +64,12 @@ export function WidgetChatClient({
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const isDark = config.theme === "dark";
+  const isEmbedded = useSyncExternalStore(
+    () => () => {},
+    () => window.parent !== window,
+    () => false
+  );
+  const canClose = Boolean(onClosePreview) || (!isPreview && isEmbedded);
 
   const displayedMessages = messages.map((m) =>
     m.id === "welcome" ? { ...m, content: config.welcomeMessage } : m
@@ -293,7 +299,7 @@ export function WidgetChatClient({
     >
       {/* Header */}
       <header
-        className="flex items-center justify-between px-4 py-3.5 text-white shrink-0 shadow-xs"
+        className="flex items-center justify-between gap-2 px-3.5 sm:px-4 py-3 sm:py-3.5 pt-[max(0.75rem,env(safe-area-inset-top))] text-white shrink-0 shadow-xs"
         style={{ backgroundColor: config.primaryColor }}
       >
         <div className="flex items-center gap-2.5 min-w-0">
@@ -305,8 +311,8 @@ export function WidgetChatClient({
               {config.botName}
             </h1>
             <p className="text-[11px] text-white/80 flex items-center gap-1.5 leading-tight mt-0.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 inline-block" />
-              <span>AI Assistant</span>
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 inline-block shrink-0" />
+              <span className="truncate">AI Assistant</span>
             </p>
           </div>
         </div>
@@ -317,17 +323,17 @@ export function WidgetChatClient({
             onClick={handleResetChat}
             title="Start new conversation"
             aria-label="Start new conversation"
-            className="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/15 transition-colors"
+            className="h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center rounded-lg text-white/85 hover:text-white hover:bg-white/15 transition-colors cursor-pointer"
           >
             <RotateCcw className="h-4 w-4" />
           </button>
-          {(onClosePreview || !isPreview) && (
+          {canClose && (
             <button
               type="button"
               onClick={handleClose}
               title="Close chat"
               aria-label="Close chat"
-              className="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/15 transition-colors"
+              className="h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center rounded-lg text-white/85 hover:text-white hover:bg-white/15 transition-colors cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -337,7 +343,7 @@ export function WidgetChatClient({
 
       {/* Message List */}
       <div
-        className={`flex-1 overflow-y-auto px-4 py-4 space-y-3.5 ${
+        className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-3.5 sm:px-4 py-4 space-y-3.5 ${
           isDark ? "bg-neutral-950" : "bg-neutral-50"
         }`}
       >
@@ -351,7 +357,7 @@ export function WidgetChatClient({
               className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
             >
               <div
-                className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-wrap break-words ${
+                className={`max-w-[85%] sm:max-w-[78%] rounded-2xl px-3.5 py-2.5 text-sm [@media(pointer:fine)]:text-[13px] leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere] ${
                   isUser
                     ? "text-white rounded-br-sm shadow-xs"
                     : msg.isError
@@ -376,19 +382,19 @@ export function WidgetChatClient({
               </div>
 
               {!isUser && msg.sources && msg.sources.length > 0 && (
-                <div className="mt-1.5 flex flex-wrap gap-1 max-w-[85%]">
+                <div className="mt-1.5 flex flex-wrap gap-1 max-w-[85%] sm:max-w-[78%]">
                   {msg.sources.map((src) => (
                     <span
                       key={src.documentId}
                       title={src.snippet || src.documentName}
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium border ${
+                      className={`inline-flex items-center gap-1 max-w-full px-2 py-0.5 rounded-md text-[10px] font-medium border ${
                         isDark
                           ? "bg-neutral-900 border-neutral-800 text-neutral-400"
                           : "bg-white border-neutral-200 text-neutral-600"
                       }`}
                     >
                       <FileText className="h-2.5 w-2.5 shrink-0 opacity-70" />
-                      <span className="truncate max-w-[160px]">{src.documentName}</span>
+                      <span className="truncate max-w-[160px] sm:max-w-[220px]">{src.documentName}</span>
                     </span>
                   ))}
                 </div>
@@ -402,7 +408,7 @@ export function WidgetChatClient({
       {/* Input Area */}
       <form
         onSubmit={handleSend}
-        className={`p-3 border-t shrink-0 ${
+        className={`p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t shrink-0 ${
           isDark
             ? "bg-neutral-900 border-neutral-800"
             : "bg-white border-neutral-200"
@@ -416,7 +422,7 @@ export function WidgetChatClient({
             placeholder={config.placeholderText}
             disabled={isSending}
             maxLength={2000}
-            className={`flex-1 rounded-xl px-3.5 py-2.5 text-[13px] border focus:outline-none focus:ring-2 transition-colors disabled:opacity-60 ${
+            className={`flex-1 min-w-0 rounded-xl px-3.5 py-2.5 text-base [@media(pointer:fine)]:text-[13px] border focus:outline-none focus:ring-2 transition-colors disabled:opacity-60 ${
               isDark
                 ? "bg-neutral-950 border-neutral-800 text-white placeholder-neutral-500 focus:border-neutral-600 focus:ring-white/10"
                 : "bg-neutral-50 border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:border-neutral-400 focus:ring-black/5"
@@ -426,7 +432,7 @@ export function WidgetChatClient({
             type="submit"
             disabled={isSending || !input.trim()}
             aria-label="Send message"
-            className="h-10 w-10 rounded-xl flex items-center justify-center text-white shrink-0 transition-opacity disabled:opacity-45 cursor-pointer"
+            className="h-11 w-11 sm:h-10 sm:w-10 rounded-xl flex items-center justify-center text-white shrink-0 transition-opacity disabled:opacity-45 cursor-pointer"
             style={{ backgroundColor: config.primaryColor }}
           >
             <Send className="h-4 w-4" />

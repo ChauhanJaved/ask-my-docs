@@ -17,6 +17,8 @@ import {
   Search,
   X,
   Bot,
+  SlidersHorizontal,
+  Eye,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -134,6 +136,7 @@ export default function WidgetSettingsPage() {
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [mobileTab, setMobileTab] = useState<"configure" | "preview">("configure");
 
   const appOrigin = useSyncExternalStore(
     () => () => {},
@@ -266,6 +269,7 @@ export default function WidgetSettingsPage() {
     setSelectedWidgetId(null);
     setForm(createEmptyFormState(widgets.length + 1));
     setError(null);
+    setMobileTab("configure");
   };
 
   const toggleDocument = (docId: string) => {
@@ -398,25 +402,27 @@ export default function WidgetSettingsPage() {
   }
 
   return (
-    <div className="max-w-6xl space-y-6 pb-12">
+    <div className="w-full max-w-6xl mx-auto space-y-5 sm:space-y-6 pb-8 sm:pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold font-display text-neutral-900 dark:text-white">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold font-display text-neutral-900 dark:text-white">
             Website Chatbot Widgets
           </h1>
-          <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">
+          <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
             Create embeddable chat widgets, choose which documents each widget can access, and install on your site.
           </p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 lg:shrink-0">
           {quota && (
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700">
-              <Sparkles className="h-3.5 w-3.5 text-brand-500" />
-              {quota.limit === -1
-                ? `${quota.used} widgets (Unlimited)`
-                : `${quota.used} / ${quota.limit} widgets (${quota.planName})`}
+              <Sparkles className="h-3.5 w-3.5 text-brand-500 shrink-0" />
+              <span>
+                {quota.limit === -1
+                  ? `${quota.used} widgets (Unlimited)`
+                  : `${quota.used} / ${quota.limit} widgets (${quota.planName})`}
+              </span>
             </span>
           )}
 
@@ -425,7 +431,7 @@ export default function WidgetSettingsPage() {
               type="button"
               onClick={handleStartNewWidget}
               disabled={Boolean(quota?.isExceeded)}
-              className="bg-brand-600 hover:bg-brand-700 text-white text-xs"
+              className="w-full sm:w-auto bg-brand-600 hover:bg-brand-700 text-white text-xs min-h-[38px]"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>New Widget</span>
@@ -466,19 +472,19 @@ export default function WidgetSettingsPage() {
                 key={w.id}
                 type="button"
                 onClick={() => handleSelectWidget(w)}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-2 max-w-full min-h-[38px] px-3 sm:px-3.5 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
                   active
                     ? "bg-brand-50 dark:bg-brand-950/60 border-brand-300 dark:border-brand-700 text-brand-700 dark:text-brand-300 shadow-xs"
                     : "bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:border-neutral-300 dark:hover:border-neutral-700"
                 }`}
               >
                 <span
-                  className={`h-2 w-2 rounded-full ${
+                  className={`h-2 w-2 rounded-full shrink-0 ${
                     w.is_active ? "bg-emerald-500" : "bg-neutral-400"
                   }`}
                 />
-                <span>{w.name}</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400">
+                <span className="truncate max-w-[160px] sm:max-w-[220px]">{w.name}</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400 shrink-0">
                   {w.use_all_documents
                     ? "All docs"
                     : `${w.document_ids?.length || 0} doc${
@@ -505,19 +511,60 @@ export default function WidgetSettingsPage() {
         </div>
       )}
 
-      <div className="grid lg:grid-cols-12 gap-8 items-start">
+      {/* Mobile & Tablet View Switcher */}
+      <div
+        role="tablist"
+        aria-label="Widget editor views"
+        className="xl:hidden grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobileTab === "configure"}
+          onClick={() => setMobileTab("configure")}
+          className={`flex items-center justify-center gap-2 min-h-[40px] px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+            mobileTab === "configure"
+              ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-xs"
+              : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+          }`}
+        >
+          <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
+          <span>Configure</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobileTab === "preview"}
+          onClick={() => setMobileTab("preview")}
+          className={`flex items-center justify-center gap-2 min-h-[40px] px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+            mobileTab === "preview"
+              ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-xs"
+              : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+          }`}
+        >
+          <Eye className="h-3.5 w-3.5 shrink-0" />
+          <span>Preview &amp; Install</span>
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 xl:gap-8 items-start">
         {/* Left Column: Config Form */}
-        <form onSubmit={handleSave} className="lg:col-span-7 space-y-6">
+        <form
+          onSubmit={handleSave}
+          className={`${
+            mobileTab === "configure" ? "block" : "hidden"
+          } xl:block xl:col-span-7 space-y-5 sm:space-y-6 min-w-0`}
+        >
           {/* 1. General Info */}
-          <section className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 sm:p-6 shadow-sm space-y-4">
-            <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-3">
+          <section className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 sm:p-6 shadow-sm space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-neutral-800 pb-3">
               <div className="flex items-center gap-2">
-                <Bot className="h-4 w-4 text-brand-600 dark:text-brand-400" />
+                <Bot className="h-4 w-4 text-brand-600 dark:text-brand-400 shrink-0" />
                 <h2 className="font-semibold text-sm text-neutral-900 dark:text-white">
                   Widget Identity & Status
                 </h2>
               </div>
-              <label className="inline-flex items-center gap-2 text-xs font-medium text-neutral-700 dark:text-neutral-300 cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-neutral-700 dark:text-neutral-300 cursor-pointer min-h-[28px]">
                 <input
                   type="checkbox"
                   checked={form.is_active}
@@ -525,14 +572,14 @@ export default function WidgetSettingsPage() {
                   onChange={(e) =>
                     setForm((prev) => ({ ...prev, is_active: e.target.checked }))
                   }
-                  className="rounded border-neutral-300 text-brand-600 focus:ring-brand-500"
+                  className="h-4 w-4 rounded border-neutral-300 text-brand-600 focus:ring-brand-500"
                 />
                 <span>Active</span>
               </label>
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="min-w-0">
                 <label
                   htmlFor="widgetName"
                   className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1"
@@ -548,11 +595,11 @@ export default function WidgetSettingsPage() {
                     setForm((prev) => ({ ...prev, name: e.target.value }))
                   }
                   placeholder="e.g. Docs Support Bot"
-                  className="w-full bg-white dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:opacity-60"
+                  className="w-full min-h-[40px] sm:min-h-0 bg-white dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white rounded-lg px-3 py-2 text-base [@media(pointer:fine)]:text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:opacity-60"
                 />
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <label
                   htmlFor="botName"
                   className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1"
@@ -568,30 +615,30 @@ export default function WidgetSettingsPage() {
                     setForm((prev) => ({ ...prev, bot_name: e.target.value }))
                   }
                   placeholder="e.g. Acme Help Assistant"
-                  className="w-full bg-white dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:opacity-60"
+                  className="w-full min-h-[40px] sm:min-h-0 bg-white dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white rounded-lg px-3 py-2 text-base [@media(pointer:fine)]:text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:opacity-60"
                 />
               </div>
             </div>
           </section>
 
           {/* 2. Knowledge Base Document Scoping */}
-          <section className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 sm:p-6 shadow-sm space-y-4">
-            <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-3">
+          <section className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 sm:p-6 shadow-sm space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-neutral-800 pb-3">
               <div className="flex items-center gap-2">
-                <FileText className="h-4 w-4 text-brand-600 dark:text-brand-400" />
+                <FileText className="h-4 w-4 text-brand-600 dark:text-brand-400 shrink-0" />
                 <h2 className="font-semibold text-sm text-neutral-900 dark:text-white">
                   Knowledge Base Access
                 </h2>
               </div>
               <Link
                 href="/dashboard/documents"
-                className="text-xs font-medium text-brand-600 dark:text-brand-400 hover:underline"
+                className="text-xs font-medium text-brand-600 dark:text-brand-400 hover:underline whitespace-nowrap"
               >
                 Manage Documents →
               </Link>
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
                 disabled={!canEdit}
@@ -658,19 +705,19 @@ export default function WidgetSettingsPage() {
                   </div>
                 ) : (
                   <>
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <div className="relative flex-1">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <div className="relative flex-1 min-w-0">
                         <Search className="h-3.5 w-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
                           type="text"
                           value={docSearch}
                           onChange={(e) => setDocSearch(e.target.value)}
                           placeholder="Filter documents..."
-                          className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-brand-500"
+                          className="w-full min-h-[38px] sm:min-h-0 pl-8 pr-3 py-1.5 text-base [@media(pointer:fine)]:text-xs rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-brand-500"
                         />
                       </div>
                       {canEdit && (
-                        <div className="flex items-center gap-2 text-[11px]">
+                        <div className="flex items-center gap-3 text-xs sm:text-[11px] shrink-0">
                           <button
                             type="button"
                             onClick={() =>
@@ -679,7 +726,7 @@ export default function WidgetSettingsPage() {
                                 document_ids: readyDocs.map((d) => d.id),
                               }))
                             }
-                            className="text-brand-600 dark:text-brand-400 font-medium hover:underline"
+                            className="text-brand-600 dark:text-brand-400 font-medium hover:underline py-1"
                           >
                             Select all ready
                           </button>
@@ -689,7 +736,7 @@ export default function WidgetSettingsPage() {
                             onClick={() =>
                               setForm((prev) => ({ ...prev, document_ids: [] }))
                             }
-                            className="text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
+                            className="text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 py-1"
                           >
                             Clear
                           </button>
@@ -697,13 +744,13 @@ export default function WidgetSettingsPage() {
                       )}
                     </div>
 
-                    <div className="max-h-56 overflow-y-auto divide-y divide-neutral-200 dark:divide-neutral-800 rounded-lg border border-neutral-200 dark:border-neutral-800">
+                    <div className="max-h-60 sm:max-h-56 overflow-y-auto divide-y divide-neutral-200 dark:divide-neutral-800 rounded-lg border border-neutral-200 dark:border-neutral-800">
                       {filteredDocuments.map((doc) => {
                         const checked = form.document_ids.includes(doc.id);
                         return (
                           <label
                             key={doc.id}
-                            className={`flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs cursor-pointer transition-colors ${
+                            className={`flex items-center justify-between gap-3 px-3.5 py-3 sm:py-2.5 text-xs cursor-pointer transition-colors ${
                               checked
                                 ? "bg-brand-50/40 dark:bg-brand-950/20"
                                 : "hover:bg-neutral-50 dark:hover:bg-neutral-800/40"
@@ -715,7 +762,7 @@ export default function WidgetSettingsPage() {
                                 checked={checked}
                                 disabled={!canEdit}
                                 onChange={() => toggleDocument(doc.id)}
-                                className="rounded border-neutral-300 text-brand-600 focus:ring-brand-500"
+                                className="h-4 w-4 rounded border-neutral-300 text-brand-600 focus:ring-brand-500 shrink-0"
                               />
                               <span className="truncate font-medium text-neutral-900 dark:text-white">
                                 {doc.name}
@@ -744,9 +791,9 @@ export default function WidgetSettingsPage() {
           </section>
 
           {/* 3. Appearance & Prompt */}
-          <section className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 sm:p-6 shadow-sm space-y-4">
+          <section className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 sm:p-6 shadow-sm space-y-4">
             <div className="flex items-center gap-2 border-b border-neutral-200 dark:border-neutral-800 pb-3">
-              <Palette className="h-4 w-4 text-brand-600 dark:text-brand-400" />
+              <Palette className="h-4 w-4 text-brand-600 dark:text-brand-400 shrink-0" />
               <h2 className="font-semibold text-sm text-neutral-900 dark:text-white">
                 Appearance & Behavior
               </h2>
@@ -767,12 +814,12 @@ export default function WidgetSettingsPage() {
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, welcome_message: e.target.value }))
                 }
-                className="w-full bg-white dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:opacity-60"
+                className="w-full bg-white dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white rounded-lg px-3 py-2 text-base [@media(pointer:fine)]:text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:opacity-60"
               />
             </div>
 
-            <div className="grid sm:grid-cols-3 gap-4">
-              <div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="min-w-0 sm:col-span-2 lg:col-span-1">
                 <label
                   htmlFor="placeholderText"
                   className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1"
@@ -787,11 +834,11 @@ export default function WidgetSettingsPage() {
                   onChange={(e) =>
                     setForm((prev) => ({ ...prev, placeholder_text: e.target.value }))
                   }
-                  className="w-full bg-white dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:opacity-60"
+                  className="w-full min-h-[40px] sm:min-h-0 bg-white dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white rounded-lg px-3 py-2 text-base [@media(pointer:fine)]:text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:opacity-60"
                 />
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <label
                   htmlFor="widgetTheme"
                   className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1"
@@ -808,14 +855,14 @@ export default function WidgetSettingsPage() {
                       theme: e.target.value as WidgetTheme,
                     }))
                   }
-                  className="w-full bg-white dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:opacity-60"
+                  className="w-full min-h-[40px] sm:min-h-0 bg-white dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white rounded-lg px-3 py-2 text-base [@media(pointer:fine)]:text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:opacity-60"
                 >
                   <option value="light">Light</option>
                   <option value="dark">Dark</option>
                 </select>
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <label
                   htmlFor="widgetPosition"
                   className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1"
@@ -832,7 +879,7 @@ export default function WidgetSettingsPage() {
                       position: e.target.value as WidgetPosition,
                     }))
                   }
-                  className="w-full bg-white dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:opacity-60"
+                  className="w-full min-h-[40px] sm:min-h-0 bg-white dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white rounded-lg px-3 py-2 text-base [@media(pointer:fine)]:text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:opacity-60"
                 >
                   <option value="bottom-right">Bottom Right</option>
                   <option value="bottom-left">Bottom Left</option>
@@ -854,10 +901,11 @@ export default function WidgetSettingsPage() {
                       type="button"
                       disabled={!canEdit}
                       title={preset.label}
+                      aria-label={`Select ${preset.label} color`}
                       onClick={() =>
                         setForm((prev) => ({ ...prev, primary_color: preset.value }))
                       }
-                      className={`h-7 w-7 rounded-full border-2 transition-transform cursor-pointer disabled:opacity-60 ${
+                      className={`h-8 w-8 sm:h-7 sm:w-7 rounded-full border-2 transition-transform cursor-pointer disabled:opacity-60 ${
                         selected
                           ? "border-white dark:border-neutral-950 ring-2 ring-brand-500 scale-110"
                           : "border-transparent hover:scale-105"
@@ -866,7 +914,7 @@ export default function WidgetSettingsPage() {
                     />
                   );
                 })}
-                <label className="inline-flex items-center gap-1.5 text-xs text-neutral-600 dark:text-neutral-400 ml-1">
+                <label className="inline-flex items-center gap-1.5 text-xs text-neutral-600 dark:text-neutral-400 sm:ml-1">
                   <input
                     type="color"
                     value={form.primary_color}
@@ -874,7 +922,7 @@ export default function WidgetSettingsPage() {
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, primary_color: e.target.value }))
                     }
-                    className="h-7 w-8 rounded border border-neutral-300 dark:border-neutral-700 bg-transparent cursor-pointer"
+                    className="h-8 w-9 sm:h-7 sm:w-8 rounded border border-neutral-300 dark:border-neutral-700 bg-transparent cursor-pointer"
                   />
                   <span className="font-mono text-[11px]">{form.primary_color}</span>
                 </label>
@@ -896,11 +944,11 @@ export default function WidgetSettingsPage() {
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, system_prompt: e.target.value }))
                 }
-                className="w-full bg-white dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:opacity-60"
+                className="w-full bg-white dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white rounded-lg px-3 py-2 text-base [@media(pointer:fine)]:text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:opacity-60"
               />
             </div>
 
-            <div className="flex items-center justify-between pt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
               <span>
                 {removeBranding
                   ? `White-label enabled: "Powered by ${siteConfig.name}" badge is hidden on your widget.`
@@ -909,7 +957,7 @@ export default function WidgetSettingsPage() {
               {!removeBranding && (
                 <Link
                   href="/dashboard/settings/billing"
-                  className="font-semibold text-brand-600 dark:text-brand-400 hover:underline"
+                  className="font-semibold text-brand-600 dark:text-brand-400 hover:underline whitespace-nowrap"
                 >
                   Remove Branding →
                 </Link>
@@ -918,9 +966,9 @@ export default function WidgetSettingsPage() {
           </section>
 
           {/* 4. Allowed Domains */}
-          <section className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 sm:p-6 shadow-sm space-y-4">
+          <section className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 sm:p-6 shadow-sm space-y-4">
             <div className="flex items-center gap-2 border-b border-neutral-200 dark:border-neutral-800 pb-3">
-              <ShieldCheck className="h-4 w-4 text-brand-600 dark:text-brand-400" />
+              <ShieldCheck className="h-4 w-4 text-brand-600 dark:text-brand-400 shrink-0" />
               <h2 className="font-semibold text-sm text-neutral-900 dark:text-white">
                 Domain Allowlist (Security)
               </h2>
@@ -939,8 +987,8 @@ export default function WidgetSettingsPage() {
             </p>
 
             {canEdit && (
-              <div className="flex gap-2">
-                <div className="relative flex-1">
+              <div className="flex flex-col sm:flex-row gap-2">
+                <div className="relative flex-1 min-w-0">
                   <Globe className="h-3.5 w-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
@@ -953,7 +1001,7 @@ export default function WidgetSettingsPage() {
                       }
                     }}
                     placeholder="example.com or *.example.com"
-                    className="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+                    className="w-full min-h-[40px] sm:min-h-0 pl-8 pr-3 py-2 text-base [@media(pointer:fine)]:text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                   />
                 </div>
                 <Button
@@ -961,7 +1009,7 @@ export default function WidgetSettingsPage() {
                   variant="outline"
                   size="sm"
                   onClick={handleAddDomain}
-                  className="text-xs h-auto px-3"
+                  className="text-xs h-10 sm:h-auto px-4 shrink-0 w-full sm:w-auto"
                 >
                   Add
                 </Button>
@@ -973,15 +1021,15 @@ export default function WidgetSettingsPage() {
                 {form.allowed_domains.map((domain) => (
                   <span
                     key={domain}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700"
+                    className="inline-flex items-center gap-1.5 max-w-full px-2.5 py-1 rounded-full text-xs bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700"
                   >
-                    <span>{domain}</span>
+                    <span className="break-all">{domain}</span>
                     {canEdit && (
                       <button
                         type="button"
                         onClick={() => handleRemoveDomain(domain)}
                         aria-label={`Remove ${domain}`}
-                        className="text-neutral-400 hover:text-rose-500"
+                        className="text-neutral-400 hover:text-rose-500 p-0.5 shrink-0"
                       >
                         <X className="h-3 w-3" />
                       </button>
@@ -998,7 +1046,7 @@ export default function WidgetSettingsPage() {
 
           {/* Save / Delete Bar */}
           {canEdit && (
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
               {!isCreatingNew && selectedWidgetId ? (
                 <Button
                   type="button"
@@ -1006,7 +1054,7 @@ export default function WidgetSettingsPage() {
                   size="sm"
                   onClick={handleDelete}
                   disabled={deleting || saving}
-                  className="text-xs"
+                  className="w-full sm:w-auto min-h-[40px] sm:min-h-0 text-xs"
                 >
                   {deleting ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1016,17 +1064,17 @@ export default function WidgetSettingsPage() {
                   <span>{deleting ? "Deleting..." : "Delete Widget"}</span>
                 </Button>
               ) : (
-                <div />
+                <div className="hidden sm:block" />
               )}
 
-              <div className="flex items-center gap-3">
+              <div className="flex flex-col-reverse sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
                 {isCreatingNew && widgets.length > 0 && (
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     onClick={() => handleSelectWidget(widgets[0])}
-                    className="text-xs"
+                    className="w-full sm:w-auto min-h-[40px] sm:min-h-0 text-xs"
                   >
                     Cancel
                   </Button>
@@ -1034,7 +1082,7 @@ export default function WidgetSettingsPage() {
                 <Button
                   type="submit"
                   disabled={saving || (!isCreatingNew && !hasUnsavedChanges)}
-                  className="bg-brand-600 hover:bg-brand-700 text-white text-xs px-5"
+                  className="w-full sm:w-auto min-h-[42px] sm:min-h-0 bg-brand-600 hover:bg-brand-700 text-white text-xs px-5"
                 >
                   {saving ? (
                     <>
@@ -1056,7 +1104,11 @@ export default function WidgetSettingsPage() {
         </form>
 
         {/* Right Column: Embed Code & Live Preview */}
-        <div className="lg:col-span-5 lg:sticky lg:top-6">
+        <div
+          className={`${
+            mobileTab === "preview" ? "block" : "hidden"
+          } xl:block xl:col-span-5 xl:sticky xl:top-6 min-w-0`}
+        >
           {selectedWidgetId && !isCreatingNew ? (
             <WidgetPreviewPanel
               widgetId={selectedWidgetId}
