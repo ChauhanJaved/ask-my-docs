@@ -31,6 +31,7 @@ import {
   WidgetTheme,
 } from "@/lib/widget-utils";
 import { WidgetPreviewPanel } from "@/components/widget/WidgetPreviewPanel";
+import { WidgetSettingsSkeleton } from "@/components/ui/page-loader";
 
 interface WorkspaceDocument {
   id: string;
@@ -393,12 +394,7 @@ export default function WidgetSettingsPage() {
     : `${form.document_ids.length} selected document${form.document_ids.length === 1 ? "" : "s"}`;
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20 text-sm text-neutral-500 dark:text-neutral-400 gap-2">
-        <Loader2 className="h-4 w-4 animate-spin" />
-        <span>Loading widget settings...</span>
-      </div>
-    );
+    return <WidgetSettingsSkeleton />;
   }
 
   return (

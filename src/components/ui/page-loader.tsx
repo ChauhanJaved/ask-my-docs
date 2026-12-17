@@ -178,6 +178,162 @@ export function DocumentGridSkeleton() {
   );
 }
 
+export function WidgetSettingsSkeleton() {
+  return (
+    <div className="w-full max-w-6xl mx-auto space-y-5 sm:space-y-6 pb-8 sm:pb-12 animate-in fade-in-50 duration-300">
+      {/* Header */}
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="space-y-2">
+          <Skeleton className="h-7 sm:h-8 w-56 sm:w-64" />
+          <Skeleton className="h-4 w-72 sm:w-[440px]" />
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <Skeleton className="h-8 w-36 rounded-full" />
+          <Skeleton className="h-[38px] w-full sm:w-28 rounded-lg" />
+        </div>
+      </div>
+
+      {/* Widget Switcher Tabs */}
+      <div className="flex flex-wrap items-center gap-2">
+        <Skeleton className="h-[38px] w-44 rounded-xl" />
+        <Skeleton className="h-[38px] w-40 rounded-xl" />
+      </div>
+
+      {/* Mobile & Tablet View Switcher */}
+      <div className="xl:hidden grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
+        <Skeleton className="h-10 w-full rounded-lg" />
+        <Skeleton className="h-10 w-full rounded-lg" />
+      </div>
+
+      {/* Main 12-column Editor + Preview Grid */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 xl:gap-8 items-start">
+        {/* Left Column: Config Cards */}
+        <div className="xl:col-span-7 space-y-5 sm:space-y-6">
+          {/* Card 1: Widget Identity & Status */}
+          <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 sm:p-6 shadow-sm space-y-4">
+            <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-3">
+              <Skeleton className="h-5 w-44" />
+              <Skeleton className="h-5 w-16" />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Skeleton className="h-3.5 w-32" />
+                <Skeleton className="h-10 sm:h-9 w-full rounded-lg" />
+              </div>
+              <div className="space-y-1.5">
+                <Skeleton className="h-3.5 w-32" />
+                <Skeleton className="h-10 sm:h-9 w-full rounded-lg" />
+              </div>
+            </div>
+          </div>
+
+          {/* Card 2: Knowledge Base Access */}
+          <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 sm:p-6 shadow-sm space-y-4">
+            <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-3">
+              <Skeleton className="h-5 w-44" />
+              <Skeleton className="h-4 w-28" />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Skeleton className="h-20 w-full rounded-xl" />
+              <Skeleton className="h-20 w-full rounded-xl" />
+            </div>
+          </div>
+
+          {/* Card 3: Appearance & Behavior */}
+          <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 sm:p-6 shadow-sm space-y-4">
+            <div className="border-b border-neutral-200 dark:border-neutral-800 pb-3">
+              <Skeleton className="h-5 w-40" />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Skeleton className="h-10 sm:h-9 w-full rounded-lg" />
+              <Skeleton className="h-10 sm:h-9 w-full rounded-lg" />
+            </div>
+            <Skeleton className="h-24 w-full rounded-lg" />
+          </div>
+        </div>
+
+        {/* Right Column: Live Preview & Embed Script */}
+        <div className="hidden xl:block xl:col-span-5">
+          <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-6 shadow-sm space-y-4">
+            <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-3">
+              <Skeleton className="h-5 w-36" />
+              <Skeleton className="h-6 w-20 rounded-full" />
+            </div>
+            <Skeleton className="h-72 w-full rounded-xl" />
+            <div className="space-y-2 pt-2">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-20 w-full rounded-lg" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function ProfileSettingsSkeleton() {
+  return (
+    <div className="max-w-4xl space-y-8 pb-12 animate-in fade-in-50 duration-300">
+      {/* Header */}
+      <div className="space-y-2">
+        <Skeleton className="h-8 w-44" />
+        <Skeleton className="h-4 w-80 sm:w-[460px]" />
+      </div>
+
+      {/* Card 1: Personal Details */}
+      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-6 shadow-sm space-y-6">
+        <div className="flex items-center gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-4">
+          <Skeleton className="w-9 h-9 rounded-xl shrink-0" />
+          <div className="space-y-1.5">
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-3.5 w-64" />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-2">
+            <Skeleton className="h-3.5 w-20" />
+            <Skeleton className="h-10 w-full rounded-xl" />
+          </div>
+          <div className="space-y-2">
+            <Skeleton className="h-3.5 w-24" />
+            <Skeleton className="h-10 w-full rounded-xl" />
+          </div>
+        </div>
+        <div className="flex justify-end">
+          <Skeleton className="h-9 w-28 rounded-xl" />
+        </div>
+      </div>
+
+      {/* Card 2: Password & Security */}
+      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-6 shadow-sm space-y-6">
+        <div className="flex items-center gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-4">
+          <Skeleton className="w-9 h-9 rounded-xl shrink-0" />
+          <div className="space-y-1.5">
+            <Skeleton className="h-5 w-44" />
+            <Skeleton className="h-3.5 w-64" />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Skeleton className="h-10 w-full rounded-xl" />
+          <Skeleton className="h-10 w-full rounded-xl" />
+        </div>
+      </div>
+
+      {/* Card 3: 2FA */}
+      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-6 shadow-sm space-y-4">
+        <div className="flex items-center gap-3">
+          <Skeleton className="w-9 h-9 rounded-xl shrink-0" />
+          <div className="space-y-1.5">
+            <Skeleton className="h-5 w-52" />
+            <Skeleton className="h-3.5 w-72" />
+          </div>
+        </div>
+        <Skeleton className="h-20 w-full rounded-xl" />
+      </div>
+    </div>
+  );
+}
+
 export function MarketingPageSkeleton() {
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12 animate-in fade-in-50 duration-300">

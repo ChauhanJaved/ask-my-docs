@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { createBrowserSupabaseClient } from "@/utils/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { siteConfig } from "@/config/site";
 import {
@@ -509,7 +510,7 @@ export function ProfileSettingsView({ initialFullName, userEmail }: ProfileSetti
                   Two-Factor Authentication (2FA)
                 </h2>
                 {loading2FA ? (
-                  <span className="text-[10px] text-neutral-400 animate-pulse">Checking status...</span>
+                  <Skeleton className="h-5 w-16 rounded-full" />
                 ) : is2FAEnabled ? (
                   <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-800">
                     <Check className="w-3 h-3" /> Enabled
