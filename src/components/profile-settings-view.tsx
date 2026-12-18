@@ -333,7 +333,7 @@ export function ProfileSettingsView({ initialFullName, userEmail }: ProfileSetti
   const passStrength = getPasswordStrength(newPassword);
 
   return (
-    <div className="max-w-4xl space-y-8 pb-12">
+    <div className="w-full max-w-6xl mx-auto space-y-8 pb-12">
       {/* Header Banner */}
       <div>
         <h1 className="text-2xl font-bold font-display text-neutral-900 dark:text-white tracking-tight">

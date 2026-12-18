@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { createBrowserSupabaseClient } from "@/utils/supabase/client";
 import { canManageBilling, UserRole } from "@/lib/permissions";
-import { DashboardPageSkeleton } from "@/components/ui/page-loader";
+import { BillingSettingsSkeleton } from "@/components/ui/page-loader";
 import {
   PLAN_DEFINITIONS,
   PlanId,
@@ -518,7 +518,7 @@ export default function BillingSettingsPage() {
   const isOwner = canManageBilling(role);
 
   if (loading) {
-    return <DashboardPageSkeleton title={true} statCards={3} tableRows={2} />;
+    return <BillingSettingsSkeleton />;
   }
 
   if (!isOwner) {
@@ -997,7 +997,7 @@ export default function BillingSettingsPage() {
   };
 
   return (
-    <div className="max-w-5xl w-full space-y-8 pb-16 min-w-0">
+    <div className="w-full max-w-6xl mx-auto space-y-8 pb-16 min-w-0">
       <FastSpringScript onPopupClosed={handlePopupClosed} />
 
       {/* Realtime / FastSpring Instant Processing Overlay Modal */}

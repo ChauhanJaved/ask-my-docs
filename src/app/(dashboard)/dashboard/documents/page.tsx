@@ -330,7 +330,7 @@ export default function DocumentsPage() {
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8 min-w-0">
+    <div className="w-full max-w-6xl mx-auto space-y-6 sm:space-y-8 min-w-0">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="min-w-0">

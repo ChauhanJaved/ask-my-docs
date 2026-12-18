@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 
 export default function DashboardOverviewPage() {
   return (
-    <div className="space-y-8">
+    <div className="w-full max-w-6xl mx-auto space-y-8">
       {/* Page Title */}
       <div>
         <h1 className="text-2xl font-bold font-display text-neutral-900 dark:text-white">Dashboard Overview</h1>

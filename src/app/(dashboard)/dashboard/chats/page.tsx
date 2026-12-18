@@ -147,22 +147,28 @@ export default function ChatHistoryPage() {
   }
 
   if (error) {
-    return <div className="bg-rose-50 dark:bg-rose-950/50 border-l-4 border-rose-400 dark:border-rose-600 text-rose-700 dark:text-rose-300 p-4">
-      <p>{error}</p>
-    </div>;
+    return (
+      <div className="w-full max-w-6xl mx-auto">
+        <div className="bg-rose-50 dark:bg-rose-950/50 border-l-4 border-rose-400 dark:border-rose-600 text-rose-700 dark:text-rose-300 p-4 rounded-r-lg">
+          <p>{error}</p>
+        </div>
+      </div>
+    );
   }
 
   if (chats.length === 0) {
-    return <div className="flex min-h-[20vh] items-center justify-center">
-      <div className="text-center space-y-2">
-        <p className="text-neutral-900 dark:text-white font-semibold">No chat history yet</p>
-        <p className="text-sm text-neutral-500 dark:text-neutral-400">Start a conversation to see history here</p>
+    return (
+      <div className="w-full max-w-6xl mx-auto flex min-h-[20vh] items-center justify-center">
+        <div className="text-center space-y-2">
+          <p className="text-neutral-900 dark:text-white font-semibold">No chat history yet</p>
+          <p className="text-sm text-neutral-500 dark:text-neutral-400">Start a conversation to see history here</p>
+        </div>
       </div>
-    </div>;
+    );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="w-full max-w-6xl mx-auto space-y-6">
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold font-display text-neutral-900 dark:text-white">Chat History</h1>
         <div className="text-sm text-neutral-500 dark:text-neutral-400">

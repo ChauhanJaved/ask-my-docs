@@ -146,7 +146,9 @@ export function DashboardShell({
 
         {/* Dashboard Main Content Body */}
         <main className="flex-1 min-w-0 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          {children}
+          <div className="w-full max-w-6xl mx-auto">
+            {children}
+          </div>
         </main>
       </div>
     </div>
