@@ -61,7 +61,8 @@ export function WidgetChatClient({
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const visitorIdRef = useRef<string>("");
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
+  const shouldInstantScrollRef = useRef<boolean>(false);
 
   const isDark = config.theme === "dark";
   const isEmbedded = useSyncExternalStore(
@@ -89,6 +90,7 @@ export function WidgetChatClient({
           const parsed = JSON.parse(saved);
           if (parsed?.sessionId) setSessionId(parsed.sessionId);
           if (Array.isArray(parsed?.messages) && parsed.messages.length > 0) {
+            shouldInstantScrollRef.current = true;
             setMessages(parsed.messages);
           }
         }
@@ -116,7 +118,23 @@ export function WidgetChatClient({
   }, [config.id, isPreview, messages, sessionId]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    const container = messagesContainerRef.current;
+    if (!container) return;
+
+    // Skip scrolling on initial load when only the welcome message is present
+    if (messages.length <= 1 && !isSending) return;
+
+    // Scroll only the message container so ancestor pages never jump
+    if (shouldInstantScrollRef.current) {
+      shouldInstantScrollRef.current = false;
+      container.scrollTop = container.scrollHeight;
+      return;
+    }
+
+    container.scrollTo({
+      top: container.scrollHeight,
+      behavior: "smooth",
+    });
   }, [messages, isSending]);
 
   const handleResetChat = () => {
@@ -128,6 +146,9 @@ export function WidgetChatClient({
         content: config.welcomeMessage,
       },
     ]);
+    if (messagesContainerRef.current) {
+      messagesContainerRef.current.scrollTop = 0;
+    }
     if (!isPreview) {
       try {
         window.localStorage.removeItem(getStorageKey(config.id));
@@ -343,6 +364,7 @@ export function WidgetChatClient({
 
       {/* Message List */}
       <div
+        ref={messagesContainerRef}
         className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-3.5 sm:px-4 py-4 space-y-3.5 ${
           isDark ? "bg-neutral-950" : "bg-neutral-50"
         }`}
@@ -402,7 +424,6 @@ export function WidgetChatClient({
             </div>
           );
         })}
-        <div ref={messagesEndRef} />
       </div>
 
       {/* Input Area */}
