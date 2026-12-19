@@ -2,13 +2,10 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
   User,
-  Users,
   LogOut,
-  CreditCard,
   Sun,
   Moon,
   Monitor,
@@ -16,7 +13,7 @@ import {
 import { createBrowserSupabaseClient } from "@/utils/supabase/client";
 import { cn } from "@/lib/utils";
 
-import { canManageBilling, canManageTeam, UserRole } from "@/lib/permissions";
+import { UserRole } from "@/lib/permissions";
 
 interface UserDropdownProps {
   fullName: string;
@@ -127,7 +124,7 @@ export function UserDropdown({
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
         aria-label="User account menu"
-        className="flex items-center space-x-2 p-1 sm:p-1.5 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+        className="flex items-center p-0.5 rounded-full hover:ring-2 hover:ring-brand-500/20 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-all"
       >
         {avatarUrl && !imgError ? (
           <img
@@ -135,21 +132,13 @@ export function UserDropdown({
             alt={fullName}
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
-            className="h-8 w-8 rounded-full object-cover shrink-0 border border-neutral-200 dark:border-neutral-700"
+            className="h-8 w-8 sm:h-9 sm:w-9 rounded-full object-cover shrink-0 border border-neutral-200 dark:border-neutral-700 shadow-xs"
           />
         ) : (
-          <div className="h-8 w-8 rounded-full bg-brand-600 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+          <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-brand-600 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
             {initials}
           </div>
         )}
-        <div className="hidden sm:flex flex-col text-left">
-          <span className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 max-w-[120px] truncate leading-tight">
-            {fullName}
-          </span>
-          <span className="text-[10px] text-neutral-500 dark:text-neutral-400 max-w-[120px] truncate leading-tight">
-            {displayRoleText}
-          </span>
-        </div>
       </button>
 
       {/* Popover Dropdown Menu */}
@@ -198,28 +187,6 @@ export function UserDropdown({
               <User className="w-3.5 h-3.5 text-neutral-400" />
               <span>Profile Settings</span>
             </Link>
-            {canManageTeam(activeRole) && (
-              <Link
-                href="/dashboard/settings/team"
-                onClick={() => setIsOpen(false)}
-                className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
-                role="menuitem"
-              >
-                <Users className="w-3.5 h-3.5 text-neutral-400" />
-                <span>Team Settings</span>
-              </Link>
-            )}
-            {canManageBilling(activeRole) && (
-              <Link
-                href="/dashboard/settings/billing"
-                onClick={() => setIsOpen(false)}
-                className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
-                role="menuitem"
-              >
-                <CreditCard className="w-3.5 h-3.5 text-neutral-400" />
-                <span>Billing & Plans</span>
-              </Link>
-            )}
           </div>
 
           {/* Theme Mode Selector */}
